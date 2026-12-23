@@ -11,7 +11,7 @@
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#160d0b;--fg:#f6ece4;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#160d0b;--fg:#f6ece4;color-scheme:dark}
 *{box-sizing:border-box}
-html,body{width:100%;height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+html,body{width:100%;height:100%;margin:0;overflow:hidden;overscroll-behavior:none;touch-action:none}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--fg);font-family:"Russo One",system-ui,sans-serif;display:flex;align-items:center;justify-content:center;user-select:none;-webkit-user-select:none;-webkit-text-size-adjust:100%;touch-action:none}
 canvas{display:block;width:min(100vw,calc((100vh - 20px)*960/544));width:min(100vw,calc((100dvh - 20px)*960/544));height:auto;cursor:default}
@@ -95,11 +95,11 @@ function addPig(boss){
   pigs.push({x,y:-h-4,w,h,boss,hp,max:hp,dmg:8+lv+(boss?4:0),vx:0,vy:0,cd:1+Math.random(),speed:boss?60:70+Math.random()*50+Math.min(time/3,50),dir:1,aim:0});
 }
 function addPickup(type){
-  const candidates=[],margin=32;
+  const viewLeft=Math.max(0,Math.min(W*T-VW,p.x+11-VW/2)),candidates=[],margin=32;
   for(let y=1;y<H;y++)for(let x=1;x<W-1;x++){
     if(map[y][x]===1&&map[y-1][x]===0&&(y<2||map[y-2][x]===0)){
       const spot={x:x*T+4,y:y*T-24};
-      if(spot.x>=cam+margin&&spot.x+24<=cam+VW-margin&&spot.y>=0&&spot.y+24<=544){
+      if(spot.x>=viewLeft+margin&&spot.x+24<=viewLeft+VW-margin&&spot.y>=0&&spot.y+24<=544){
         candidates.push({x,y,spot});
       }
     }
@@ -322,6 +322,13 @@ for(const b of document.querySelectorAll('[data-k]')){
   for(const n of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(n,release);
 }
 for(const name of ['gesturestart','gesturechange','gestureend'])addEventListener(name,e=>e.preventDefault(),{passive:false});
+document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
+let lastTouchEnd=0;
+document.addEventListener('touchend',e=>{
+  const now=Date.now();
+  if(now-lastTouchEnd<350)e.preventDefault();
+  lastTouchEnd=now;
+},{passive:false});
 $('go').onclick=start;
 
 let last=0;
