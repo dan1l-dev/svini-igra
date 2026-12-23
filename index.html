@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Кола против свиней</title>
 <meta name="claude:search" content="2D-платформер-шутер на выживание: бутылка колы с пушкой бегает, прыгает и отстреливается от бесконечных вооружённых свиней. На небольшой арене есть лава, туннели и платформы. После гибели показывается время выживания и число убитых свиней.">
 <link href="https://fonts.googleapis.com/css2?family=Russo+One&display=swap" rel="stylesheet">
@@ -11,9 +11,9 @@
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#160d0b;--fg:#f6ece4;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#160d0b;--fg:#f6ece4;color-scheme:dark}
 *{box-sizing:border-box}
-html,body{width:100%;height:100%;margin:0;overflow:hidden}
+html,body{width:100%;height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--fg);font-family:"Russo One",system-ui,sans-serif;display:flex;align-items:center;justify-content:center;user-select:none;-webkit-user-select:none;touch-action:none}
+body{min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--fg);font-family:"Russo One",system-ui,sans-serif;display:flex;align-items:center;justify-content:center;user-select:none;-webkit-user-select:none;-webkit-text-size-adjust:100%;touch-action:none}
 canvas{display:block;width:min(100vw,calc((100vh - 20px)*960/544));width:min(100vw,calc((100dvh - 20px)*960/544));height:auto;cursor:default}
 #menu{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:#0008;padding:12px}
 #menu[hidden]{display:none}
@@ -28,7 +28,7 @@ button{font:inherit;background:#d8232a;color:#fff;border:0;border-radius:10px;pa
   canvas{width:min(calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right)),calc((100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom))*960/544))}
   #pad{position:fixed;z-index:10;inset:auto max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));display:flex;align-items:flex-end;justify-content:space-between;pointer-events:none}
   #pad>div{display:flex;gap:10px;pointer-events:auto}
-  #pad button{width:clamp(68px,12vmin,88px);height:clamp(68px,12vmin,88px);padding:0;margin:0;border:2px solid #ffffff99;border-radius:18px;background:#351d20bb;font-size:clamp(24px,5vmin,34px);touch-action:none;-webkit-tap-highlight-color:transparent}
+  #pad button{width:clamp(68px,12vmin,88px);height:clamp(68px,12vmin,88px);padding:0;margin:0;border:2px solid #ffffff99;border-radius:18px;background:#351d20bb;font-size:clamp(24px,5vmin,34px);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
   #rotate{position:fixed;z-index:30;inset:0;display:none;align-items:center;justify-content:center;padding:24px;background:#160d0bf2;color:#fff;text-align:center;font-size:clamp(20px,6vw,30px);line-height:1.5}
   #rotate span{display:block;font-size:.65em;color:#e8caca}
 }
@@ -37,7 +37,7 @@ button{font:inherit;background:#d8232a;color:#fff;border:0;border-radius:10px;pa
 </head>
 <body>
 <canvas id="c" width="960" height="544"></canvas>
-<div id="pad"><div><button data-k="L">◀</button><button data-k="R">▶</button></div><div><button data-k="J">▲</button></div></div>
+<div id="pad"><div><button data-k="L" aria-label="Бежать влево">◀</button><button data-k="R" aria-label="Бежать вправо">▶</button></div><div><button data-k="J" aria-label="Прыгать">▲</button></div></div>
 <div id="menu"><div id="card">
 <h1 id="head">ХАРАМ!</h1>
 <p id="text">Продержись как можно дольше!<br>A / D — бежать, W или пробел — прыгать<br>Стрельба по ближайшей свинье — автоматически<br>Собирай сердечки, броню, усиленное оружие и ядерки!</p>
@@ -95,10 +95,13 @@ function addPig(boss){
   pigs.push({x,y:-h-4,w,h,boss,hp,max:hp,dmg:8+lv+(boss?4:0),vx:0,vy:0,cd:1+Math.random(),speed:boss?60:70+Math.random()*50+Math.min(time/3,50),dir:1,aim:0});
 }
 function addPickup(type){
-  const candidates=[];
+  const candidates=[],margin=32;
   for(let y=1;y<H;y++)for(let x=1;x<W-1;x++){
     if(map[y][x]===1&&map[y-1][x]===0&&(y<2||map[y-2][x]===0)){
-      candidates.push({x,y,spot:{x:x*T+4,y:y*T-24}});
+      const spot={x:x*T+4,y:y*T-24};
+      if(spot.x>=cam+margin&&spot.x+24<=cam+VW-margin&&spot.y>=0&&spot.y+24<=544){
+        candidates.push({x,y,spot});
+      }
     }
   }
   const available=candidates.filter(s=>!pickupSpots.some(old=>old.x===s.x&&old.y===s.y));
@@ -308,12 +311,17 @@ addEventListener('keydown',e=>{
   if(e.code==='Enter'&&!run){e.preventDefault();start()}
 });
 addEventListener('keyup',e=>{const k=codes[e.code];if(k){keys[k]=false;e.preventDefault()}});
-addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
+const releaseKeys=()=>{for(const k in keys)keys[k]=false};
+addEventListener('blur',releaseKeys);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseKeys()});
 for(const b of document.querySelectorAll('[data-k]')){
-  const set=v=>e=>{e.preventDefault();keys[b.dataset.k]=v};
-  b.addEventListener('pointerdown',set(true));
-  for(const n of ['pointerup','pointercancel','pointerleave'])b.addEventListener(n,set(false));
+  const key=b.dataset.k;
+  const press=e=>{e.preventDefault();keys[key]=true;b.setPointerCapture(e.pointerId)};
+  const release=e=>{e.preventDefault();keys[key]=false};
+  b.addEventListener('pointerdown',press);
+  for(const n of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(n,release);
 }
+for(const name of ['gesturestart','gesturechange','gestureend'])addEventListener(name,e=>e.preventDefault(),{passive:false});
 $('go').onclick=start;
 
 let last=0;
