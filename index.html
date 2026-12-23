@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Кола против свиней</title>
-<meta name="claude:search" content="2D-платформер-шутер на выживание: бутылка колы с пушкой бегает, прыгает и отстреливается от бесконечных вооружённых свиней. На небольшой арене есть лава, туннели и платформы. После гибели показывается время выживания и число убитых свиней.">
+<title>Пицца против свиней</title>
+<meta name="claude:search" content="2D-платформер-шутер на выживание: кусок пиццы с пушкой бегает, прыгает и отстреливается от вооружённых свиней и боссов. На арене есть лава, туннели, платформы, бонусы и несколько режимов игры.">
 <link href="https://fonts.googleapis.com/css2?family=Russo+One&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f6ece4;--fg:#2b1712}
@@ -21,6 +21,21 @@ canvas{display:block;width:min(100vw,calc((100vh - 20px)*960/544));width:min(100
 h1{margin:0;font-size:clamp(20px,5vw,32px);font-weight:400}
 p{margin:10px 0;line-height:1.6;font-size:15px}
 button{font:inherit;background:#d8232a;color:#fff;border:0;border-radius:10px;padding:12px 28px;cursor:pointer}
+#go,#boss-mode,#levels-mode,#continue-level,#select-levels,#level-back,#character-continue,#character-back{display:block;width:100%;margin-top:8px}
+#go[hidden],#boss-mode[hidden],#levels-mode[hidden],#continue-level[hidden],#select-levels[hidden],#level-back[hidden],#character-picker[hidden],#mode-menu[hidden],#level-select[hidden]{display:none}
+#boss-mode{background:#542276;border:2px solid #ffd23f}
+#levels-mode,#continue-level,#select-levels,#character-continue{background:#225c48;border:2px solid #74e6a5}
+#character-back{background:#58413d;border:2px solid #a68b7c}
+#character-picker{margin:8px 0 14px}
+#character-picker strong{font-size:13px}
+#character-picker small{display:block;margin-top:5px;font:11px system-ui,sans-serif;opacity:.75}
+#character-select{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:6px}
+#character-select button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;padding:6px 2px;background:#58413d;border:2px solid transparent;font-size:clamp(9px,2.3vw,12px);line-height:1.15}
+#character-select button[aria-pressed="true"]{background:#225c48;border-color:#ffd23f}
+.character-icon{font-size:clamp(20px,5vw,26px);line-height:1}
+#level-select{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
+#level-select button{padding:10px 8px;font-size:clamp(12px,2.4vw,16px)}
+#level-select button:disabled{background:#494252;color:#b9b3c2;cursor:not-allowed;opacity:.72}
 #pad{display:none}
 #pc-dash{display:none;position:fixed;z-index:10;right:16px;bottom:16px;padding:10px 16px;border:2px solid #ffffff99;border-radius:12px;background:#351d20dd;color:#fff;font-size:14px;touch-action:manipulation}
 #pc-dash:disabled{opacity:.55;cursor:default}
@@ -45,26 +60,84 @@ button{font:inherit;background:#d8232a;color:#fff;border:0;border-radius:10px;pa
 <div id="pad"><div><button data-k="L" aria-label="Бежать влево">◀</button><button data-k="R" aria-label="Бежать вправо">▶</button></div><div><button data-k="J" aria-label="Прыгать">▲</button><button data-dash aria-label="Рывок">⚡</button></div></div>
 <button id="pc-dash" type="button" aria-label="Рывок">⚡ РЫВОК (E/Shift)</button>
 <div id="menu"><div id="card">
-<h1 id="head"></h1>
-<p id="text">Продержись как можно дольше!<br>A / D — бежать, W или пробел — прыгать, E / Shift — рывок<br>Стрельба по ближайшей свинье — автоматически<br>Ботинки ускоряют, магнит притягивает бонусы<br>Комбо из 5 убийств лечит на 10 HP</p>
-<button id="go">Играть</button>
+<h1 id="head">Выбери персонажа</h1>
+<p id="text">Сначала выбери героя, затем выбери режим игры.</p>
+<div id="character-picker" role="group" aria-label="Выбор персонажа">
+<strong>Выбери персонажа</strong>
+<div id="character-select"></div>
+<small>У всех одинаковые характеристики</small>
+<button id="character-continue" type="button">Продолжить</button>
+</div>
+<div id="mode-menu" hidden>
+<button id="go">Выживание</button>
+<button id="boss-mode">Битва с супербоссом</button>
+<button id="levels-mode">Сюжет: 10 уровней</button>
+<button id="character-back" type="button">Выбрать персонажа</button>
+</div>
+<button id="continue-level" hidden>Продолжить</button>
+<button id="select-levels" hidden>Выбрать другой уровень</button>
+<div id="level-select" hidden></div>
+<button id="level-back" hidden>Назад к режимам</button>
 </div></div>
 <div id="rotate"><div><div class="rotate-icon" aria-hidden="true">⟳</div><strong>Переверни телефон</strong><span>Поверни экран в альбомную ориентацию для удобной игры</span></div></div>
 <script>
 const $=id=>document.getElementById(id),cv=$('c'),g=cv.getContext('2d'),pcDash=$('pc-dash');
-const T=32,W=48,H=17,VW=960,G=1800;
+const T=32,W=48,H=17,VW=960,G=1800,BOSS_BLAST_RADIUS=180,REGULAR_BOSS_BLAST_RADIUS=107;
 const cheatButton={x:14,y:68,w:100,h:26};
+const CHARACTERS=[
+  {id:'pizza',name:'Пицца',icon:'🍕'},
+  {id:'burger',name:'Бургер',icon:'🍔'},
+  {id:'taco',name:'Тако',icon:'🌮'},
+  {id:'donut',name:'Пончик',icon:'🍩'},
+  {id:'sushi',name:'Суши',icon:'🍣'}
+];
+let selectedCharacter='pizza';
 const map=[...Array(H)].map(()=>Array(W).fill(0));
 const box=(x,y,w,h,v=1)=>{for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)map[j][i]=v};
 box(0,14,W,3);box(0,0,1,H);box(W-1,0,1,H);
 for(const [x,w] of [[9,3],[23,2],[26,2],[38,3]]){box(x,14,w,1,0);box(x,15,w,2,2)}
 for(const a of [[3,11,5,1],[14,11,7,1],[31,10,6,2],[42,11,3,1],[8,8,4,1],[22,8,7,1],[38,8,4,1],[15,5,5,1],[32,5,6,1]])box(...a);
 
-const sky=g.createLinearGradient(0,0,0,544);sky.addColorStop(0,'#1d1440');sky.addColorStop(1,'#8a3f55');
+const skyThemes=[['#40223a','#bd6d57'],['#211942','#895374'],['#101e3d','#39728a'],['#391a22','#ad4c33'],['#2a1228','#9c293f'],['#172b3b','#66825f'],['#2b2740','#b99a45'],['#15132d','#67505b'],['#330e1d','#d04035'],['#0b102b','#5f1a61']];
+let sky;
+function setSkyTheme(){
+  const [top,bottom]=gameMode==='levels'?skyThemes[campaignStage]:['#1d1440','#8a3f55'];
+  sky=g.createLinearGradient(0,0,0,544);sky.addColorStop(0,top);sky.addColorStop(1,bottom);
+}
 const keys={};
-const BOSS_EVERY=20,LEVEL_EVERY=10; // секунды: как часто приходит босс и усиливаются свиньи
-let p,pigs,shots,bits,pickups,pickupSpots,time,kills,bosses,spawn,nextBoss,nextHeart,nextNuke,nextArmor,nextWeapon,nextBoots,nextMagnet,nextPigPower,armorUntil,weaponUntil,bootsUntil,magnetUntil,dashTime,dashCooldown,dashDir,combo,comboTimer,pigPowerLevel,powerWarn,oneShotActive,adminArmorActive,cheatUsed,warn,hurt,cam,run=false;
-const level=()=>time/LEVEL_EVERY|0;
+const BOSS_EVERY=20,LEVEL_EVERY=10,SURVIVAL_EASY_TIME=20,SURVIVAL_PEAK_TIME=130,SURVIVAL_MAX_PIG_POWER=6;
+const survivalRamp=()=>Math.max(0,Math.min(1,(time-SURVIVAL_EASY_TIME)/(SURVIVAL_PEAK_TIME-SURVIVAL_EASY_TIME)));
+const survivalPigLimit=()=>2+Math.floor(survivalRamp()*12);
+const survivalSpawnInterval=()=>4.5-survivalRamp()*3.9;
+const survivalLevel=()=>Math.floor(survivalRamp()*Math.floor(SURVIVAL_PEAK_TIME/LEVEL_EVERY));
+const CAMPAIGN=[
+  {title:'Коробка без адреса',story:'Ты — кусок пиццы по имени Пеппер. Очнувшись в перевёрнутой коробке, ты видишь, как свиньи уносят последнюю партию сыра.',goal:5,objective:'Разгони 5 свиней и найди след похитителей.' ,outro:'На полу осталась карта: свиньи ведут сыр в старую кладовую.'},
+  {title:'Кладовая шёпотов',story:'В кладовой свиньи строят радиостанцию. Из помех доносится приказ: «Доставить всё в Хрустальную печь!»',goal:7,objective:'Победи 7 свиней, охраняющих передатчик.',outro:'В радиожурнале найден маршрут к подземному тоннелю.'},
+  {title:'Тоннель под городом',story:'Рельсы уходят под город. На стенах — свежие отметки копыт, а впереди слышен грохот конвейера.',goal:9,objective:'Пробейся через 9 охранников тоннеля.',outro:'Ты остановил вагон с сыром и добрался до заводских ворот.'},
+  {title:'Ворота коптильни',story:'Дверь завода заперта на эмблему капитана Ветчины. Его отряд уже заметил тебя.',goal:11,objective:'Одолей 11 свиней и заставь капитана выйти.',outro:'Капитан Ветчина сам явился защищать заводской ключ.'},
+  {title:'Капитан Ветчина',story:'Капитан хвастается, что Хрустальная печь скоро переплавит весь город в королевскую пиццу.',boss:'captain',objective:'Победи капитана Ветчину. Его свита будет мешать.' ,outro:'Ключ сломан, но в записке капитана указано: печь питается украденной энергией.'},
+  {title:'Конвейер спасения',story:'Ты отключаешь главный конвейер. Освобождённые повара указывают путь через сыроварню.',goal:13,objective:'Останови 13 свиней, пытающихся запустить линию снова.',outro:'В сыроварне готовят заряд для Хрустальной печи.'},
+  {title:'Сырное сердце',story:'Огромные котлы питают реактор. Почти все охранники теперь чёрные: броня крепче, а стреляют они быстрее.',goal:15,objective:'Победи 15 охранников сыроварни.',outro:'Реактор замедлился. До тронного зала остался дымовой мост.'},
+  {title:'Мост над дымом',story:'Под мостом кипит лава, сверху летят пули. Чёрные патрули держат путь к башне, а Король Свинтус включает аварийный режим печи.',goal:17,objective:'Прорви оборону моста и доберись до башни.',outro:'Башня открыта. До запуска печи осталось совсем немного.'},
+  {title:'Последняя подача',story:'Ты находишь главный рубильник, но его охраняет чёрный босс в броне из угольной стали. Город слышит обратный отсчёт.',boss:'black',objective:'Победи чёрного босса и отключи рубильник.',outro:'Печь остановлена, но из её ядра поднимается сам Король Свинтус.'},
+  {title:'Король Свинтус',story:'Король слился с Хрустальной печью. Уклоняйся от его атак, пережди удар и стреляй только когда ядро открыто!',boss:'super',objective:'Победи Короля Свинтуса и спаси город.',outro:'Печь погасла. Пеппер возвращает сыр поварам — и получает самую большую пиццу в городе.'}
+];
+const CAMPAIGN_PROGRESS_KEY='pizza-pig-campaign-unlocked';
+function loadCampaignProgress(){
+  try{
+    const saved=localStorage.getItem(CAMPAIGN_PROGRESS_KEY);
+    if(saved===null)return 0;
+    const index=Number(saved);
+    return Number.isInteger(index)?Math.max(0,Math.min(CAMPAIGN.length-1,index)):0;
+  }catch(error){console.error('Не удалось загрузить прогресс кампании.',error);return 0}
+}
+function saveCampaignProgress(){
+  try{localStorage.setItem(CAMPAIGN_PROGRESS_KEY,String(campaignUnlocked))}
+  catch(error){console.error('Не удалось сохранить прогресс кампании.',error)}
+}
+let p,pigs,shots,bits,pickups,pickupSpots,time,kills,bosses,spawn,nextBoss,nextHeart,nextNuke,nextArmor,nextWeapon,nextBoots,nextMagnet,nextPigPower,armorUntil,weaponUntil,bootsUntil,magnetUntil,dashTime,dashCooldown,dashDir,combo,comboTimer,pigPowerLevel,powerWarn,oneShotActive,adminArmorActive,cheatUsed,warn,hurt,cam,gameMode='survival',campaignStage=0,campaignStartStage=0,campaignKills=0,campaignBossSpawned=false,campaignUnlocked=loadCampaignProgress(),run=false;
+const level=()=>gameMode==='levels'?campaignStage:gameMode==='survival'?survivalLevel():Math.floor(time/LEVEL_EVERY);
+const superPhase=q=>q.hp>q.max*2/3?1:q.hp>q.max/3?2:3;
 
 const tile=(x,y)=>y<0?0:(map[y/T|0]||[])[x/T|0]??1;
 function hit(e){
@@ -83,8 +156,9 @@ function move(e,dt){
   }
 }
 const lava=e=>tile(e.x+e.w/2,e.y+e.h)===2;
-const gy=e=>e.y+e.h*(e===p?.75:.6);
+const gy=e=>e===p?e.y+e.h*.75:e.y+e.h-(e.drawH||e.h)*.4;
 const fmt=s=>`${s/60|0} мин ${s%60|0} сек`;
+function targetBossAttack(q){q.attackTarget=p.x+p.w/2;q.attackTargetY=p.y+p.h/2}
 function burst(x,y,c,n){while(n--)bits.push({x,y,vx:(Math.random()-.5)*300,vy:-Math.random()*300,t:.6,c})}
 function damage(d,lavaDamage=false){
   if(!lavaDamage&&(dashTime>0||adminArmorActive))return;
@@ -92,6 +166,7 @@ function damage(d,lavaDamage=false){
 }
 function registerKill(boss){
   kills++;if(boss)bosses++;
+  if(gameMode==='levels')campaignKills++;
   combo++;comboTimer=3;
   if(combo%5===0){p.hp=Math.min(100,p.hp+10);burst(p.x+11,p.y+22,'#7dff8a',18)}
 }
@@ -100,19 +175,22 @@ function activateDash(){
   dashDir=keys.R&&!keys.L?1:keys.L&&!keys.R?-1:p.dir||1;
   dashTime=.2;dashCooldown=3;
 }
-function fire(e,a,enemy){
+function fire(e,a,enemy,neon=false){
   const powered=!enemy&&weaponUntil>time,spreads=powered?[-.16,0,.16]:[0],speed=enemy?310:powered?850:750;
   for(const spread of spreads){
     const angle=a+spread;
-    shots.push({x:e.x+e.w/2+Math.cos(angle)*24,y:gy(e)+Math.sin(angle)*24,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,enemy,damage:enemy?enemy:oneShotActive?1e9:powered?2:1,neon:!enemy&&oneShotActive,life:2.5});
+    shots.push({x:e.x+e.w/2+Math.cos(angle)*24,y:gy(e)+Math.sin(angle)*24,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,enemy,damage:enemy?enemy:oneShotActive?1e9:powered?2:1,neon:neon||!enemy&&oneShotActive,life:2.5});
   }
 }
 function addPig(boss){
-  const w=boss?68:34,h=boss?52:26,lv=level(),black=!boss&&Math.random()<.18,hp=boss?20+lv*5:(2+lv)*(black?3:1);
+  const w=boss?24:34,h=26,drawW=boss?68:34,drawH=boss?52:26,lv=level(),blackChance=gameMode==='levels'&&campaignStage>=6&&campaignStage<=8 ? .8 : gameMode==='levels' ? .1+campaignStage*.025 : .18,black=!boss&&Math.random()<blackChance,hp=boss?Math.ceil((20+lv*5)*.85):(2+lv)*(black?3:1);
   let x;
   do x=T*2+Math.random()*T*(W-7);
   while(tile(x,14.5*T)!==1||tile(x+w,14.5*T)!==1||Math.abs(x-p.x)<300);
-  pigs.push({x,y:-h-4,w,h,boss,black,hp,max:hp,dmg:8+lv+pigPowerLevel*2+(boss?4:0),fireRate:Math.max(.35,Math.pow(.82,pigPowerLevel)),vx:0,vy:0,cd:1+Math.random(),speed:boss?60:70+Math.random()*50+Math.min(time/3,50),dir:1,aim:0});
+  const speed=boss?60:gameMode==='survival'?45+Math.random()*20+survivalRamp()*70:70+Math.random()*50+Math.min(time/3,50);
+  const pig={x,y:-h-4,w,h,drawW,drawH,boss,black,hp,max:hp,dmg:8+lv+pigPowerLevel*2+(boss?4:0),fireRate:Math.max(.35,Math.pow(.82,pigPowerLevel)),vx:0,vy:0,cd:1+Math.random(),speed,dir:1,aim:0};
+  if(boss){pig.attackState='warning';pig.attackTimer=1.7;targetBossAttack(pig);pig.slamHit=false;pig.vulnerable=true}
+  pigs.push(pig);
 }
 function addPickup(type){
   const viewLeft=Math.max(0,Math.min(W*T-VW,p.x+11-VW/2)),candidates=[],margin=32;
@@ -134,23 +212,215 @@ function addPickup(type){
   pickupSpots.push({x:pick.x,y:pick.y});
   if(pickupSpots.length>8)pickupSpots.shift();
 }
-function reset(){
-  p={x:29*T,y:12*T,w:22,h:44,vx:0,vy:0,hp:100,cd:0,dir:1,aim:0};
-  pigs=[];shots=[];bits=[];pickups=[];pickupSpots=[];time=kills=hurt=bosses=warn=powerWarn=0;spawn=1;nextBoss=BOSS_EVERY;nextHeart=10;nextNuke=30;nextArmor=20;nextWeapon=25;nextBoots=35;nextMagnet=45;nextPigPower=20;pigPowerLevel=0;armorUntil=weaponUntil=bootsUntil=magnetUntil=0;dashTime=dashCooldown=combo=comboTimer=0;dashDir=1;oneShotActive=adminArmorActive=cheatUsed=false;cam=p.x-VW/2;
+function addSuperBoss(){
+  addPig(true);
+  const boss=pigs[pigs.length-1],campaign=gameMode==='levels';
+  boss.superBoss=true;boss.drawW=campaign?96:84;boss.drawH=campaign?72:64;
+  boss.hp=boss.max=campaign?78:56;boss.dmg=campaign?16:12;boss.speed=campaign?94:78;boss.cd=1.1;
+  boss.y=-boss.h-4;boss.vulnerable=false;boss.attackState='warning';
+  boss.attackTimer=campaign?2.3:2.5;targetBossAttack(boss);boss.slamHit=false;
 }
-function start(){reset();run=true;$('menu').hidden=true;$('go').blur();focus()}
-function end(){
+function showModeButtons(){
+  $('go').hidden=false;$('boss-mode').hidden=false;$('levels-mode').hidden=false;
+  $('character-picker').hidden=true;$('mode-menu').hidden=false;
+  $('continue-level').hidden=true;$('select-levels').hidden=true;$('level-select').hidden=true;$('level-back').hidden=true;
+}
+function showCharacterPicker(){
+  $('head').textContent='Выбери персонажа';
+  $('text').textContent='Сначала выбери героя, затем выбери режим игры.';
+  $('character-picker').hidden=false;$('mode-menu').hidden=true;
+  $('continue-level').hidden=true;$('select-levels').hidden=true;$('level-select').hidden=true;$('level-back').hidden=true;
+  $('menu').hidden=false;
+}
+function showLevelSelect(){
+  $('head').textContent='Выбери уровень';
+  $('text').textContent=`Открыт уровень ${campaignUnlocked+1} из ${CAMPAIGN.length}. Чтобы открыть следующий, пройди предыдущий.`;
+  $('go').hidden=true;$('boss-mode').hidden=true;$('levels-mode').hidden=true;
+  $('character-picker').hidden=true;$('mode-menu').hidden=true;
+  $('continue-level').hidden=true;$('select-levels').hidden=true;$('level-select').hidden=false;$('level-back').hidden=false;
+  refreshLevelSelect();
+  $('menu').hidden=false;
+}
+function refreshLevelSelect(){
+  for(const button of $('level-select').children){
+    const index=Number(button.dataset.level),unlocked=index<=campaignUnlocked;
+    button.disabled=!unlocked;
+    button.textContent=`${index+1}. ${CAMPAIGN[index].title}${unlocked?'':' 🔒'}`;
+    button.title=unlocked?`Начать уровень ${index+1}`:`Сначала пройди уровень ${index}`;
+  }
+}
+function selectCampaignLevel(index){
+  if(!Number.isInteger(index)||index<0||index>=CAMPAIGN.length||index>campaignUnlocked)return;
+  reset('levels');campaignStage=campaignStartStage=index;showCampaignIntro();
+}
+function showCampaignIntro(previous=''){
+  const mission=CAMPAIGN[campaignStage];
+  $('head').textContent=`Уровень ${campaignStage+1}/10 — ${mission.title}`;
+  $('text').innerHTML=`${previous?`${previous}<br><br>`:''}${mission.story}<br><br><b>Задача:</b> ${mission.objective}`;
+  $('go').hidden=true;$('boss-mode').hidden=true;$('levels-mode').hidden=true;$('continue-level').hidden=false;
+  $('character-picker').hidden=true;$('mode-menu').hidden=true;
+  $('select-levels').hidden=false;$('level-select').hidden=true;$('level-back').hidden=true;
+  $('continue-level').textContent=`Начать уровень ${campaignStage+1}`;
+  $('menu').hidden=false;
+}
+function beginLevel(){
+  const mission=CAMPAIGN[campaignStage];
+  setSkyTheme();
+  pigs=[];shots=[];bits=[];pickups=[];pickupSpots=[];campaignKills=0;
+  time=hurt=warn=powerWarn=0;spawn=.9;campaignBossSpawned=false;
+  const bossMayAppear=campaignStage===5||campaignStage>=6&&campaignStage<=7&&Math.random()<.7;
+  nextBoss=bossMayAppear?12+Math.random()*5:Infinity;
+  nextHeart=7;nextNuke=24;nextArmor=14;nextWeapon=16;nextBoots=22;nextMagnet=Infinity;nextPigPower=Infinity;
+  pigPowerLevel=Math.floor(campaignStage/2);armorUntil=weaponUntil=bootsUntil=magnetUntil=0;
+  dashTime=dashCooldown=combo=comboTimer=0;dashDir=1;
+  p.x=29*T;p.y=12*T;p.vx=p.vy=0;p.cd=0;p.dir=1;p.aim=0;p.ground=false;p.wall=false;p.leap=false;p.hp=Math.min(100,p.hp);
+  if(mission.boss==='captain'){
+    addPig(true);
+    const captain=pigs[0];captain.campaignBoss=true;captain.campaignName='КАПИТАН ВЕТЧИНА';captain.hp=captain.max=105;captain.dmg=14;captain.speed=78;captain.fireRate=.8;campaignBossSpawned=true;
+  }else if(mission.boss==='black'){
+    addPig(true);
+    const boss=pigs[0];boss.campaignBoss=true;boss.campaignName='ЧЁРНЫЙ БОСС';boss.black=true;boss.hp=boss.max=100;boss.dmg=17;boss.speed=88;boss.fireRate=.7;campaignBossSpawned=true;
+  }else if(mission.boss==='super')addSuperBoss();
+  cam=p.x-VW/2;run=true;$('menu').hidden=true;focus();
+}
+function completeCampaignLevel(){
   run=false;
-  $('head').textContent='тебя убили!';
-  let result=`Ты продержался: ${fmt(time)}<br>Свиней убито: ${kills}<br>Из них боссов: ${bosses}`;
-  if(cheatUsed)result+='<br>Использован чит-код — рекорд не записан';
-  else{
+  const completed=CAMPAIGN[campaignStage];
+  p.hp=Math.min(100,p.hp+25);
+  if(!cheatUsed&&campaignStage<CAMPAIGN.length-1&&campaignStage+1>campaignUnlocked){
+    campaignUnlocked=campaignStage+1;saveCampaignProgress();refreshLevelSelect();
+  }
+  if(campaignStage===CAMPAIGN.length-1){
+    $('head').textContent='ГОРОД СПАСЁН!';
+    const cleared=campaignStage-campaignStartStage+1;
+    $('text').innerHTML=`${completed.outro}<br><br>${cleared===10?'Вся кампания пройдена!':`Маршрут завершён. Уровней пройдено: ${cleared}/10.`} Свиней побеждено: ${kills}.`;
+    showModeButtons();$('menu').hidden=false;return;
+  }
+  campaignStage++;
+  showCampaignIntro(completed.outro);
+}
+function reset(mode='survival'){
+  gameMode=mode;run=false;
+  p={x:29*T,y:12*T,w:22,h:44,vx:0,vy:0,hp:100,cd:0,dir:1,aim:0};
+  pigs=[];shots=[];bits=[];pickups=[];pickupSpots=[];time=kills=hurt=bosses=warn=powerWarn=0;spawn=mode==='survival'?4.5:1;nextBoss=mode==='survival'?SURVIVAL_EASY_TIME+BOSS_EVERY:BOSS_EVERY;nextHeart=mode==='superboss'?8:10;nextNuke=30;nextArmor=mode==='superboss'?15:20;nextWeapon=mode==='superboss'?18:25;nextBoots=mode==='superboss'?25:35;nextMagnet=45;nextPigPower=mode==='survival'?SURVIVAL_EASY_TIME+10:20;pigPowerLevel=0;campaignStage=campaignStartStage=campaignKills=0;campaignBossSpawned=false;armorUntil=weaponUntil=bootsUntil=magnetUntil=0;dashTime=dashCooldown=combo=comboTimer=0;dashDir=1;oneShotActive=adminArmorActive=cheatUsed=false;cam=p.x-VW/2;
+  setSkyTheme();
+  if(mode==='superboss')addSuperBoss();
+}
+function start(mode='survival'){
+  reset(mode);
+  if(mode==='levels'){showLevelSelect();return}
+  run=true;$('menu').hidden=true;$('go').blur();focus();
+}
+function end(won=false){
+  run=false;
+  const bossMode=gameMode==='superboss',levelsMode=gameMode==='levels';
+  $('head').textContent=bossMode?(won?'СУПЕРБОСС ПОВЕРЖЕН!':'ПОРАЖЕНИЕ!'):levelsMode?'МИССИЯ ПРОВАЛЕНА':'тебя убили!';
+  let result=bossMode?`${won?'Победа! Супербосс повержен.':'Супербосс оказался сильнее.'}<br>Время битвы: ${fmt(time)}`:levelsMode?`Кампания остановлена на уровне ${campaignStage+1}/10: ${CAMPAIGN[campaignStage].title}<br>Свиней побеждено: ${kills}`:`Ты продержался: ${fmt(time)}<br>Свиней убито: ${kills}<br>Из них боссов: ${bosses}`;
+  if(cheatUsed)result+=bossMode||levelsMode?'<br>Использован чит-код':'<br>Использован чит-код — рекорд не записан';
+  else if(!bossMode&&!levelsMode){
     let best=time;
     try{best=Math.max(time,+localStorage.getItem('cola-best')||0);localStorage.setItem('cola-best',best)}catch{}
     result+=`<br>Лучшее время: ${fmt(best)}`;
   }
   $('text').innerHTML=result;
-  $('go').textContent='Играть ещё раз';$('menu').hidden=false;
+  showModeButtons();
+  $('menu').hidden=false;
+}
+
+function superBossVolley(q,phase){
+  if(phase>=2)for(const dir of [-1,1])shots.push({x:q.x+q.w/2,y:420,vx:dir*360,vy:0,enemy:q.dmg,damage:q.dmg,life:2.5});
+  if(phase>=3){
+    const aim=Math.atan2(p.y+22-gy(q),p.x+p.w/2-q.x-q.w/2);
+    for(const spread of [-.3,0,.3])fire(q,aim+spread,50,true);
+  }
+}
+function updateSuperBoss(q,dt,phase){
+  q.attackTimer-=dt;
+  if(q.attackState==='warning'&&q.attackTimer<=0){
+    q.attackState='slam';q.attackTimer=.72;q.slamHit=false;
+    burst(q.attackTarget,q.attackTargetY,'#ff35ee',32);burst(q.attackTarget,q.attackTargetY,'#57f4ff',18);superBossVolley(q,phase);
+  }else if(q.attackState==='slam'){
+    const radius=38+(1-Math.max(0,q.attackTimer)/.72)*(BOSS_BLAST_RADIUS-38);
+    const distance=Math.hypot(p.x+p.w/2-q.attackTarget,p.y+p.h/2-q.attackTargetY);
+    if(!q.slamHit&&distance<radius+12){
+      damage(35+phase*5);burst(q.attackTarget,q.attackTargetY,'#ff35ee',40);burst(q.attackTarget,q.attackTargetY,'#57f4ff',22);q.slamHit=true;
+    }
+    if(q.attackTimer<=0){q.attackState='opening';q.vulnerable=true;q.attackTimer=phase===3 ? .9 : 1.15;burst(q.x+q.w/2,q.y+q.h/2,'#57f4ff',22)}
+  }else if(q.attackState==='opening'&&q.attackTimer<=0){
+    q.vulnerable=false;q.attackState='warning';targetBossAttack(q);
+    q.attackTimer=phase===1?2.5:phase===2?2.2:1.9;
+  }
+}
+function updateRegularBoss(q,dt,phase){
+  q.attackTimer-=dt;
+  if(q.attackState==='warning'&&q.attackTimer<=0){
+    q.attackState='slam';q.attackTimer=.72;q.slamHit=false;
+    burst(q.attackTarget,q.attackTargetY,'#ff35ee',28);burst(q.attackTarget,q.attackTargetY,'#57f4ff',14);
+  }else if(q.attackState==='slam'){
+    const radius=38+(1-Math.max(0,q.attackTimer)/.72)*(REGULAR_BOSS_BLAST_RADIUS-38);
+    const distance=Math.hypot(p.x+p.w/2-q.attackTarget,p.y+p.h/2-q.attackTargetY);
+    if(!q.slamHit&&distance<radius+12){
+      damage(25);burst(q.attackTarget,q.attackTargetY,'#ff35ee',36);burst(q.attackTarget,q.attackTargetY,'#57f4ff',18);q.slamHit=true;
+    }
+    if(q.attackTimer<=0){q.attackState='opening';q.attackTimer=.7}
+  }else if(q.attackState==='opening'&&q.attackTimer<=0){
+    q.attackState='warning';targetBossAttack(q);q.attackTimer=phase===2 ? .92 : 1.3;
+  }
+}
+function bossCellOpen(col,row,q){
+  if(col<1||col>=W-1||row<0||row>=H)return false;
+  const x=col*T+T/2,y=row*T+T/2;
+  for(const [cx,cy] of [[x-q.w/2+1,y-q.h/2+1],[x+q.w/2-1,y-q.h/2+1],[x-q.w/2+1,y+q.h/2-1],[x+q.w/2-1,y+q.h/2-1]]){
+    const value=tile(cx,cy);
+    if(value===1||value===2)return false;
+  }
+  return true;
+}
+function bossLineClear(q,targetX,targetY){
+  const x=q.x+q.w/2,y=q.y+q.h/2,distance=Math.hypot(targetX-x,targetY-y),steps=Math.ceil(distance/(T/2));
+  for(let i=1;i<=steps;i++){
+    const cx=x+(targetX-x)*i/steps,cy=y+(targetY-y)*i/steps;
+    for(const [px,py] of [[cx-q.w/2+1,cy-q.h/2+1],[cx+q.w/2-1,cy-q.h/2+1],[cx-q.w/2+1,cy+q.h/2-1],[cx+q.w/2-1,cy+q.h/2-1]]){
+      if(tile(px,py)===1)return false;
+    }
+  }
+  return true;
+}
+function bossWaypoint(q,targetX,targetY){
+  if(bossLineClear(q,targetX,targetY))return {x:targetX,y:targetY,pathing:false};
+  const startCol=Math.floor((q.x+q.w/2)/T),startRow=Math.floor((q.y+q.h/2)/T);
+  const goalCol=Math.floor(targetX/T),goalRow=Math.floor(targetY/T);
+  if(startCol<0||startCol>=W||startRow<0||startRow>=H||goalCol<0||goalCol>=W||goalRow<0||goalRow>=H)return {x:targetX,y:targetY,pathing:false};
+  const start=startRow*W+startCol,goal=goalRow*W+goalCol;
+  if(start===goal)return {x:targetX,y:targetY,pathing:false};
+  const previous=new Int16Array(W*H);previous.fill(-2);
+  const queue=new Int16Array(W*H);let head=0,tail=0;previous[start]=-1;queue[tail++]=start;
+  while(head<tail&&previous[goal]===-2){
+    const current=queue[head++],col=current%W,row=Math.floor(current/W);
+    const neighbors=[[col+1,row],[col-1,row],[col,row-1],[col,row+1]];
+    for(const [nextCol,nextRow] of neighbors){
+      if(nextCol<0||nextCol>=W||nextRow<0||nextRow>=H)continue;
+      const next=nextRow*W+nextCol;
+      if(previous[next]!==-2||!bossCellOpen(nextCol,nextRow,q))continue;
+      previous[next]=current;queue[tail++]=next;
+    }
+  }
+  if(previous[goal]===-2)return {x:targetX,y:targetY,pathing:false};
+  const path=[];
+  for(let step=goal;step!==start;step=previous[step]){
+    if(step<0||previous[step]<0)return {x:targetX,y:targetY,pathing:false};
+    path.push(step);
+  }
+  path.reverse();
+  const step=path[0],jump=path.slice(0,3).some((cell,index)=>Math.floor(cell/W)<(index?Math.floor(path[index-1]/W):startRow));
+  return {x:(step%W)*T+T/2,y:Math.floor(step/W)*T+T/2,pathing:true,jump};
+}
+function campaignGoalReached(){
+  const mission=CAMPAIGN[campaignStage];
+  if(mission.boss==='captain')return !pigs.some(q=>q.campaignBoss&&q.hp>0);
+  if(mission.boss==='black')return !pigs.some(q=>q.campaignBoss&&q.hp>0);
+  if(mission.boss==='super')return !pigs.some(q=>q.superBoss&&q.hp>0);
+  return campaignKills>=mission.goal&&!pigs.some(q=>q.boss&&q.hp>0);
 }
 
 function update(dt){
@@ -158,15 +428,16 @@ function update(dt){
   dashTime=Math.max(0,dashTime-dt);dashCooldown=Math.max(0,dashCooldown-dt);
   if(comboTimer>0){comboTimer=Math.max(0,comboTimer-dt);if(comboTimer===0)combo=0}
   powerWarn=Math.max(0,powerWarn-dt);
-  while(time>=nextPigPower){
+  while(gameMode==='survival'&&time>=nextPigPower&&pigPowerLevel<SURVIVAL_MAX_PIG_POWER){
     pigPowerLevel++;nextPigPower+=20;powerWarn=2;
     for(const q of pigs){q.dmg+=2;q.fireRate=Math.max(.35,(q.fireRate||1)*.82);q.cd*=.82}
   }
-  if(time>=nextHeart){addPickup('heart');nextHeart+=10}
-  if(time>=nextNuke){addPickup('nuke');nextNuke+=30}
-  if(time>=nextArmor){addPickup('armor');nextArmor+=20}
-  if(time>=nextWeapon){addPickup('weapon');nextWeapon+=25}
-  if(time>=nextBoots){addPickup('boots');nextBoots+=35}
+  if(gameMode==='survival'&&pigPowerLevel>=SURVIVAL_MAX_PIG_POWER)nextPigPower=Infinity;
+  if(time>=nextHeart){addPickup('heart');nextHeart+=gameMode==='levels'?8:gameMode==='superboss'?8:10}
+  if(time>=nextNuke){if(gameMode!=='superboss')addPickup('nuke');nextNuke+=30}
+  if(time>=nextArmor){addPickup('armor');nextArmor+=gameMode==='levels'?16:gameMode==='superboss'?15:20}
+  if(time>=nextWeapon){addPickup('weapon');nextWeapon+=gameMode==='levels'?18:gameMode==='superboss'?18:25}
+  if(time>=nextBoots){addPickup('boots');nextBoots+=gameMode==='levels'?25:gameMode==='superboss'?25:35}
   if(time>=nextMagnet){addPickup('magnet');nextMagnet+=45}
   p.vx=((keys.R?1:0)-(keys.L?1:0))*(bootsUntil>time?360:240);
   if(dashTime>0)p.vx=dashDir*720;
@@ -205,43 +476,72 @@ function update(dt){
   pickups=pickups.filter(item=>item.life>0);
 
   if((spawn-=dt)<=0){
-    if(pigs.length<Math.min(3+time/12,14))addPig();
-    spawn=Math.max(.6,2.5-time/60);
+    if(gameMode==='survival'&&pigs.filter(q=>!q.boss).length<survivalPigLimit())addPig();
+    else if(gameMode==='levels'&&CAMPAIGN[campaignStage].boss!=='super'&&pigs.filter(q=>!q.boss).length<2+Math.floor(campaignStage/3))addPig();
+    spawn=gameMode==='levels'?Math.max(.62,1.8-campaignStage*.12):gameMode==='survival'?survivalSpawnInterval():Math.max(.6,2.5-time/60);
   }
   warn-=dt;
-  if(time>=nextBoss){
+  if(gameMode==='levels'&&!campaignBossSpawned&&time>=nextBoss){
+    if(!pigs.some(q=>q.boss&&q.hp>0)){
+      addPig(true);
+      const boss=pigs[pigs.length-1];boss.campaignName='БРОНЕСВИН';boss.hp=boss.max=70+campaignStage*6;boss.dmg=12+campaignStage;boss.speed=72+campaignStage*2;
+    }
+    campaignBossSpawned=true;
+  }
+  if(gameMode==='survival'&&time>=nextBoss){
     if(!pigs.some(q=>q.boss&&q.hp>0)){addPig(true);warn=2}
     nextBoss+=BOSS_EVERY;
   }
   for(const q of pigs){
-    const dx=p.x+11-q.x-q.w/2,dy=p.y+p.h-q.y-q.h,enraged=q.boss&&q.hp<=q.max/2;
-    q.dir=dx<0?-1:1;
-    q.vx=Math.abs(dx)<130&&Math.abs(dy)<60?0:q.dir*(q.ground?q.speed*(enraged?1.6:1):q.leap?190:0);
+    const dx=p.x+p.w/2-q.x-q.w/2,dy=p.y+p.h-q.y-q.h,enraged=q.boss&&q.hp<=q.max/2,phase=q.superBoss?superPhase(q):0;
+    const waypoint=q.boss?bossWaypoint(q,p.x+p.w/2,p.y+p.h/2):{x:p.x+p.w/2,y:p.y+p.h/2,pathing:false};
+    const moveDx=waypoint.x-q.x-q.w/2;
+    let horizontalDir=Math.abs(moveDx)<1?0:Math.sign(moveDx);
+    q.dir=horizontalDir|| (dx<0?-1:1);
+    const wallAhead=tile(q.x+q.w/2+q.dir*(q.w/2+4),q.y+q.h/2)===1;
+    const nearDistance=q.boss?36:130,nearPlayer=!waypoint.pathing&&Math.abs(dx)<nearDistance&&Math.abs(dy)<60,blocked=q.wall||wallAhead;
+    q.vx=nearPlayer&&!(q.boss&&blocked)?0:horizontalDir*(q.ground?q.speed*(enraged?1.6:1):q.leap?190:0);
     if(q.ground){
       q.leap=false;
-      if(q.wall||(q.vx&&tile(q.x+q.w/2+q.dir*(q.w/2+13),q.y+q.h+40)===2)||(dy<-60&&Math.random()<dt*1.5)){q.vy=-660;q.leap=true}
+      const pitAhead=q.vx&&tile(q.x+q.w/2+q.dir*(q.w/2+13),q.y+q.h+40)===2;
+      const jumpToWaypoint=waypoint.pathing&&waypoint.jump,jumpToPlayer=!waypoint.pathing&&(q.boss?dy<-60:dy<-60&&Math.random()<dt*1.5);
+      if(q.wall||wallAhead||pitAhead||jumpToWaypoint||jumpToPlayer){q.vy=q.boss?-740:-660;q.leap=true}
     }
     move(q,dt);
     q.aim=Math.atan2(p.y+22-gy(q),dx);
-    if((q.cd-=dt)<=0&&Math.hypot(dx,dy)<480){
-      const spreads=q.boss?(enraged?[-.32,-.16,0,.16,.32]:[-.2,0,.2]):q.black?[-.1,.1]:[0];
+    if(q.superBoss){
+      updateSuperBoss(q,dt,phase);
+      if((q.cd-=dt)<=0){
+        const fan=phase===1?0.1:phase===2?0.14:0.18,spreads=[-fan,0,fan];
+        for(const spread of spreads)fire(q,q.aim+spread,q.dmg);
+        q.cd=phase===1?1.15:phase===2?.9:.72;
+      }
+    }
+    else{
+      if(q.boss)updateRegularBoss(q,dt,enraged?2:1);
+      if((q.cd-=dt)<=0&&Math.hypot(dx,dy)<480){
+      const spreads=q.boss?[0]:q.black?[-.1,.1]:[0];
       for(const o of spreads)fire(q,q.aim+o+(Math.random()-.5)*.22,q.dmg);
       q.cd=(enraged ? .9+Math.random()*.4 : 1.4+Math.random()*1.6)*q.fireRate;
+      }
     }
     if(lava(q)){
-      if(q.boss){q.y=Math.floor((q.y+q.h)/T)*T-q.h;q.vy=-720;q.leap=true}
-      else{q.hp=0;q.burnt=true}
+      if(q.boss||q.black){q.y=Math.floor((q.y+q.h)/T)*T-q.h;q.vy=-720;q.leap=true}
+      else{q.hp=0;q.burnt=true;registerKill(false)}
     }
   }
   for(const s of shots){
     s.x+=s.vx*dt;s.y+=s.vy*dt;s.life-=dt;
     if(tile(s.x,s.y)===1)s.life=0;
     if(s.life<=0)continue;
-    const inside=e=>s.x>e.x&&s.x<e.x+e.w&&s.y>e.y&&s.y<e.y+e.h;
+    const inside=e=>{
+      const w=e.drawW||e.w,h=e.drawH||e.h,x=e.x+(e.w-w)/2,y=e.y+(e.h-h)/2;
+      return s.x>x&&s.x<x+w&&s.y>y&&s.y<y+h;
+    };
     if(s.enemy){if(inside(p)){s.life=0;damage(s.enemy);burst(s.x,s.y,'#a5542a',6)}}
     else{
       const q=pigs.find(q=>q.hp>0&&inside(q));
-      if(q){s.life=0;burst(s.x,s.y,'#f9a',6);q.hp-=s.damage;if(q.hp<=0)registerKill(q.boss)}
+      if(q){s.life=0;if(q.superBoss&&!q.vulnerable)burst(s.x,s.y,'#57f4ff',4);else{burst(s.x,s.y,'#f9a',6);q.hp-=s.damage;if(q.hp<=0)registerKill(q.boss)}}
     }
   }
   shots=shots.filter(s=>s.life>0);
@@ -250,6 +550,8 @@ function update(dt){
   bits=bits.filter(b=>b.t>0);
   cam=Math.max(0,Math.min(W*T-VW,p.x+11-VW/2));
   if(p.hp<=0)end();
+  else if(gameMode==='superboss'&&!pigs.some(q=>q.superBoss))end(true);
+  else if(gameMode==='levels'&&campaignGoalReached())completeCampaignLevel();
 }
 
 const rect=(c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
@@ -272,9 +574,17 @@ function gun(x,y,a,powered=false,cheat=false){
   }
   g.restore();
 }
-function bottle(){
+function pizza(){
   const x=p.x+11,y=p.y,step=p.vx&&p.ground?Math.sin(time*18)*5:0;
-  const hue=(time*150)%360,bodyColor=adminArmorActive?`hsl(${hue},100%,54%)`:'#4a1a0a',stripeColor=adminArmorActive?`hsl(${(hue+125)%360},100%,62%)`:'#d8232a';
+  const hue=(time*150)%360;
+  const neonColor=(offset=0)=>`hsl(${(hue+offset)%360},100%,60%)`;
+  const face=(eyeY,mouthY)=>{
+    oval('#fff',x-5,y+eyeY,3.5,4);oval('#fff',x+3,y+eyeY,3.5,4);
+    oval('#171313',x-4+p.dir,y+eyeY,1.5,2);oval('#171313',x+4+p.dir,y+eyeY,1.5,2);
+    oval(adminArmorActive?'#ff3e73':'#d94b37',x-4,y+mouthY,2.7,2.7);
+    oval(adminArmorActive?'#ff3e73':'#d94b37',x+4,y+mouthY,2.7,2.7);
+    oval(adminArmorActive?'#ff3e73':'#d94b37',x,y+mouthY+7,2.3,2.3);
+  };
   if(dashTime>0){
     g.save();g.globalAlpha=Math.min(1,dashTime*5);g.strokeStyle='#7efaff';g.lineWidth=7;g.lineCap='round';
     g.beginPath();g.moveTo(x-dashDir*38,y+24);g.lineTo(x-dashDir*8,y+24);g.stroke();g.restore();
@@ -289,31 +599,73 @@ function bottle(){
     g.beginPath();g.ellipse(x,y+21,19,27,0,0,Math.PI*2);g.stroke();g.restore();
   }
   rect('#eee',x-9+step,y+40,7,4);rect('#eee',x+2-step,y+40,7,4);
-  rect(adminArmorActive?`hsl(${(hue+240)%360},100%,65%)`:'#d8232a',x-6,y,12,5);
-  rect(adminArmorActive?`hsl(${(hue+35)%360},90%,45%)`:'#6b2a12',x-5,y+4,10,11);
-  g.fillStyle=bodyColor;g.beginPath();g.roundRect(x-11,y+12,22,29,7);g.fill();
-  rect(stripeColor,x-11,y+23,22,10);
-  g.fillStyle='#fff';g.font='8px "Russo One",sans-serif';g.textAlign='center';g.fillText('КОЛА',x,y+31);
-  rect('#fff',x-7,y+14,6,7);rect('#fff',x+1,y+14,6,7);
-  rect('#000',x-5+p.dir,y+16,3,4);rect('#000',x+3+p.dir,y+16,3,4);
+  if(selectedCharacter==='pizza'){
+    const cheese=adminArmorActive?neonColor():'#ffc83d',crust=adminArmorActive?neonColor(35):'#a95b2b';
+    g.fillStyle=cheese;g.beginPath();g.moveTo(x-14+step,y+10);g.quadraticCurveTo(x,y+2,x+14-step,y+10);g.lineTo(x+1,y+38);g.quadraticCurveTo(x,y+40,x-1,y+38);g.closePath();g.fill();
+    g.strokeStyle=adminArmorActive?'#fff':'#c47a27';g.lineWidth=1.5;g.stroke();
+    g.fillStyle=crust;g.beginPath();g.moveTo(x-14+step,y+10);g.quadraticCurveTo(x,y+2,x+14-step,y+10);g.lineTo(x+12-step,y+15);g.quadraticCurveTo(x,y+8,x-12+step,y+15);g.closePath();g.fill();
+    face(15,23);
+  }else if(selectedCharacter==='burger'){
+    oval(adminArmorActive?neonColor(20):'#d9903d',x,y+30,15,8);
+    rect(adminArmorActive?neonColor(100):'#633a2b',x-14,y+24,28,6);
+    rect(adminArmorActive?neonColor(145):'#68a83d',x-14,y+20,28,4);
+    g.fillStyle=adminArmorActive?neonColor(55):'#ffd451';g.beginPath();g.moveTo(x-12,y+20);g.lineTo(x+12,y+23);g.lineTo(x+10,y+28);g.lineTo(x-10,y+25);g.closePath();g.fill();
+    oval(adminArmorActive?neonColor(35):'#f2b85f',x,y+15,15,10);
+    oval('#fff1bd',x-5,y+9,1.3,1);oval('#fff1bd',x+2,y+7,1.3,1);oval('#fff1bd',x+7,y+11,1.3,1);
+    face(14,22);
+  }else if(selectedCharacter==='taco'){
+    g.fillStyle=adminArmorActive?neonColor(35):'#dcae43';g.beginPath();
+    g.moveTo(x-15+step,y+35);g.lineTo(x-12+step,y+16);g.quadraticCurveTo(x,y+1,x+12-step,y+16);
+    g.lineTo(x+15-step,y+35);g.quadraticCurveTo(x,y+43,x-15+step,y+35);g.closePath();g.fill();
+    g.strokeStyle=adminArmorActive?'#fff':'#b67e2e';g.lineWidth=1.5;g.stroke();
+    oval(adminArmorActive?neonColor(160):'#65a33e',x-7,y+20,7,3);
+    oval(adminArmorActive?neonColor(195):'#e94b52',x+3,y+20,6,3);
+    oval(adminArmorActive?neonColor(90):'#f1e2a2',x,y+18,5,2);
+    face(24,30);
+  }else if(selectedCharacter==='donut'){
+    g.fillStyle=adminArmorActive?neonColor(30):'#a95831';g.beginPath();
+    g.ellipse(x,y+21,17,17,0,0,Math.PI*2);g.ellipse(x,y+21,6,6,0,0,Math.PI*2);g.fill('evenodd');
+    g.fillStyle=adminArmorActive?neonColor(200):'#f18bb9';g.beginPath();
+    g.ellipse(x,y+20,14,14,0,0,Math.PI*2);g.ellipse(x,y+20,6,6,0,0,Math.PI*2);g.fill('evenodd');
+    rect('#fff0a8',x-7,y+8,3,2);rect('#75ecff',x+4,y+7,3,2);rect('#ffe44d',x+10,y+17,3,2);rect('#8d63ff',x-13,y+20,3,2);
+    face(11,24);
+  }else{
+    oval(adminArmorActive?neonColor(15):'#f4e8cc',x,y+24,15,13);
+    rect(adminArmorActive?neonColor(210):'#272531',x-14,y+19,28,11);
+    oval(adminArmorActive?neonColor(65):'#fa7859',x,y+13,11,7);
+    rect(adminArmorActive?neonColor(160):'#fff8e6',x-10,y+17,20,3);
+    face(22,28);
+  }
   gun(x,gy(p),p.aim,weaponUntil>time,oneShotActive);
 }
 function pig(q){
   const x=17,y=0,d=q.dir,step=q.vx?Math.sin(time*16+q.speed)*4:0;
+  const drawW=q.drawW||q.w,drawH=q.drawH||q.h,drawX=q.x+(q.w-drawW)/2,drawY=q.y+q.h-drawH;
   const enraged=q.boss&&q.hp<=q.max/2;
-  const legs=q.black?'#292431':'#c95c78',body=q.black?'#14131b':enraged?'#e34d3d':q.boss?'#9b2f55':'#f28ba0';
-  const head=q.black?'#211d2b':enraged?'#ff7651':q.boss?'#b8436a':'#ff9db2';
-  g.save();g.translate(q.x,q.y);g.scale(q.w/34,q.h/26);
+  const phase=q.superBoss?superPhase(q):0;
+  const legs=q.black?'#292431':q.superBoss?'#53204f':'#c95c78';
+  const body=q.superBoss?(phase===3?'#8a1f3a':phase===2?'#59226e':'#341644'):q.black?'#14131b':enraged?'#e34d3d':q.boss?'#9b2f55':'#f28ba0';
+  const head=q.superBoss?(phase===3?'#db4055':phase===2?'#8c3d9d':'#642a77'):q.black?'#211d2b':enraged?'#ff7651':q.boss?'#b8436a':'#ff9db2';
+  g.save();g.translate(drawX,drawY);g.scale(drawW/34,drawH/26);
   rect(legs,x-12+step,y+20,6,6);rect(legs,x+6-step,y+20,6,6);
   oval(body,x,y+14,17,11);
   oval(head,x+d*9,y+9,11,10);
   g.fillStyle=legs;g.beginPath();g.moveTo(x+d*2,y+2);g.lineTo(x+d*4,y-7);g.lineTo(x+d*11,y);g.fill();
   oval(q.black?'#70405d':'#d96b85',x+d*19,y+11,5,4);
   rect(q.black?'#ff526f':'#000',x+d*12-1,y+4,3,4);rect('#733',x+d*19-3,y+10,2,3);rect('#733',x+d*19+1,y+10,2,3);
-  if(q.boss){const c=x+d*9;g.fillStyle='#ffd23f';g.beginPath();g.moveTo(c-8,1);for(const [a,b] of [[-8,-10],[-4,-4],[0,-11],[4,-4],[8,-10],[8,1]])g.lineTo(c+a,b);g.fill()}
+  if(q.boss){const c=x+d*9;g.fillStyle=q.superBoss?'#57f4ff':'#ffd23f';g.beginPath();g.moveTo(c-8,1);for(const [a,b] of [[-8,-10],[-4,-4],[0,-11],[4,-4],[8,-10],[8,1]])g.lineTo(c+a,b);g.fill()}
   gun(x,15.6,q.aim);
   g.restore();
-  if(q.boss||q.hp<q.max){const top=q.y-(q.boss?28:12);rect('#000a',q.x,top,q.w,5);rect('#6f6',q.x,top,q.w*Math.max(0,q.hp)/q.max,5)}
+  if(q.boss||q.hp<q.max){
+    const top=drawY-8;
+    rect('#000a',drawX,top,drawW,5);rect(q.superBoss?(q.vulnerable?'#72ff9a':'#57f4ff'):'#6f6',drawX,top,drawW*Math.max(0,q.hp)/q.max,5);
+    if(q.superBoss){g.save();g.fillStyle='#fff';g.font='12px "Russo One",sans-serif';g.textAlign='center';g.fillText(`ФАЗА ${phase}`,drawX+drawW/2,top-5);g.restore()}
+    else if(q.campaignName){g.save();g.fillStyle=q.black?'#ff5b83':'#ffd23f';g.font='12px "Russo One",sans-serif';g.textAlign='center';g.fillText(q.campaignName,drawX+drawW/2,top-5);g.restore()}
+  }
+  if(q.superBoss&&!q.vulnerable){
+    g.save();g.globalAlpha=.55+.15*Math.sin(time*8);g.strokeStyle='#57f4ff';g.lineWidth=3;g.shadowColor='#57f4ff';g.shadowBlur=14;
+    g.beginPath();g.ellipse(drawX+drawW/2,drawY+drawH/2,drawW*.58,drawH*.58,0,0,Math.PI*2);g.stroke();g.restore();
+  }
 }
 function drawPickup(item){
   const x=item.x+item.w/2,y=item.y+item.h/2;
@@ -363,7 +715,20 @@ function draw(){
       rect('#ffc22e',x+12+Math.sin(t+i*j)*8,y+15,7,5);
     }
   }
-  pigs.forEach(pig);pickups.forEach(drawPickup);bottle();
+  for(const q of pigs)if(q.boss&&['warning','slam'].includes(q.attackState)){
+    const warning=q.attackState==='warning',maxRadius=q.superBoss?BOSS_BLAST_RADIUS:REGULAR_BOSS_BLAST_RADIUS,radius=warning?maxRadius:38+(1-Math.max(0,q.attackTimer)/.72)*(maxRadius-38);
+    g.save();g.globalAlpha=warning ? .55 : .82;g.shadowColor=warning?'#57f4ff':'#ff35ee';g.shadowBlur=warning?12:28;
+    g.fillStyle=warning?'rgba(87,244,255,.07)':'rgba(255,53,238,.18)';
+    g.beginPath();g.arc(q.attackTarget,q.attackTargetY,radius,0,Math.PI*2);g.fill();
+    g.strokeStyle=warning?'#57f4ff':'#ff35ee';g.lineWidth=warning?3:7;
+    g.beginPath();g.arc(q.attackTarget,q.attackTargetY,radius,0,Math.PI*2);g.stroke();
+    if(!warning){
+      g.strokeStyle='#73faff';g.lineWidth=3;g.beginPath();g.arc(q.attackTarget,q.attackTargetY,radius*.62,0,Math.PI*2);g.stroke();
+      for(let i=0;i<12;i++){const a=i*Math.PI/6;g.beginPath();g.moveTo(q.attackTarget+Math.cos(a)*radius*.7,q.attackTargetY+Math.sin(a)*radius*.7);g.lineTo(q.attackTarget+Math.cos(a)*(radius+18),q.attackTargetY+Math.sin(a)*(radius+18));g.stroke()}
+    }
+    g.restore();
+  }
+  pigs.forEach(pig);pickups.forEach(drawPickup);pizza();
   for(const s of shots){
     if(s.neon){
       const a=Math.atan2(s.vy,s.vx),dx=Math.cos(a)*25,dy=Math.sin(a)*25;
@@ -399,7 +764,17 @@ function draw(){
     g.fillText(`КОМБО x${combo}`,VW/2,warn>0?118:76);
   }
   g.textAlign='right';g.fillText(`Уровень ${level()+1}    Время: ${fmt(time)}    Свиньи: ${kills}`,944,30);
-  if(warn>0){g.textAlign='center';g.font='36px "Russo One",sans-serif';g.fillStyle='#ffd23f';g.fillText('БОСС СВИНЬЯ!',VW/2,80)}
+  const activeBoss=pigs.find(q=>q.boss);
+  if(activeBoss){
+    const stateLabel=activeBoss.superBoss?(activeBoss.vulnerable?'ЯДРО ОТКРЫТО — СТРЕЛЯЙ!':activeBoss.attackState==='slam'?'НЕОНОВЫЙ ВЗРЫВ! УХОДИ ИЗ КРУГА':'УКЛОНИСЬ ОТ НЕОНОВОЙ ЗОНЫ'):activeBoss.attackState==='slam'?'НЕОНОВЫЙ ВЗРЫВ! УХОДИ ИЗ КРУГА':'БОСС ГОТОВИТ НЕОНОВЫЙ ВЗРЫВ';
+    g.textAlign='center';g.font='20px "Russo One",sans-serif';g.fillStyle=activeBoss.superBoss&&activeBoss.vulnerable?'#72ff9a':'#ff62e4';
+    g.fillText(`${activeBoss.superBoss?`ФАЗА ${superPhase(activeBoss)} • `:''}${gameMode==='levels'?'УРОВЕНЬ '+(campaignStage+1)+'/10 • ':''}${stateLabel}`,VW/2,82);
+  }
+  else if(gameMode==='levels'){
+    const mission=CAMPAIGN[campaignStage],progress=mission.boss==='captain'?'КАПИТАН ВЕТЧИНА':`${campaignKills}/${mission.goal}`;
+    g.textAlign='center';g.font='21px "Russo One",sans-serif';g.fillStyle='#ffd23f';g.fillText(`УРОВЕНЬ ${campaignStage+1}/10 • ${progress}`,VW/2,82);
+  }
+  else if(warn>0){g.textAlign='center';g.font='36px "Russo One",sans-serif';g.fillStyle='#ffd23f';g.fillText('БОСС СВИНЬЯ!',VW/2,80)}
   else if(powerWarn>0){g.textAlign='center';g.font='24px "Russo One",sans-serif';g.fillStyle='#ff7651';g.fillText(`СВИНЬИ СИЛЬНЕЕ! x${pigPowerLevel}`,VW/2,80)}
   if(hurt>0)rect('#f003',0,0,VW,544);
 }
@@ -409,7 +784,7 @@ addEventListener('keydown',e=>{
   const k=codes[e.code];
   if(k){keys[k]=true;e.preventDefault()}
   if(['KeyE','ShiftLeft','ShiftRight'].includes(e.code)){if(!e.repeat)activateDash();e.preventDefault()}
-  if(e.code==='Enter'&&!run){e.preventDefault();start()}
+  if(e.code==='Enter'&&!run){e.preventDefault();if(!$('continue-level').hidden)beginLevel();else if(!$('level-select').hidden)$('level-select').querySelector('button').click();else start()}
 });
 addEventListener('keyup',e=>{const k=codes[e.code];if(k){keys[k]=false;e.preventDefault()}});
 cv.addEventListener('pointerdown',e=>{
@@ -447,7 +822,37 @@ document.addEventListener('touchend',e=>{
   if(now-lastTouchEnd<350)e.preventDefault();
   lastTouchEnd=now;
 },{passive:false});
-$('go').onclick=start;
+$('go').onclick=()=>start('survival');
+$('boss-mode').onclick=()=>start('superboss');
+$('levels-mode').onclick=()=>start('levels');
+$('character-continue').onclick=()=>{
+  $('head').textContent='Выбери режим';
+  $('text').textContent='Выбери режим игры или продолжи сюжетную кампанию.';
+  showModeButtons();$('menu').hidden=false;
+};
+$('character-back').onclick=showCharacterPicker;
+$('continue-level').onclick=beginLevel;
+$('select-levels').onclick=showLevelSelect;
+$('level-back').onclick=()=>{showModeButtons();$('head').textContent='Выбери режим';$('text').textContent='Выбери режим игры или продолжи сюжетную кампанию.';$('menu').hidden=false};
+for(let i=0;i<CAMPAIGN.length;i++){
+  const button=document.createElement('button');
+  button.type='button';button.dataset.level=String(i);
+  button.addEventListener('click',()=>selectCampaignLevel(i));
+  $('level-select').append(button);
+}
+const characterButtons=[];
+for(const character of CHARACTERS){
+  const button=document.createElement('button');
+  button.type='button';button.setAttribute('aria-pressed',String(character.id===selectedCharacter));
+  const icon=document.createElement('span');icon.className='character-icon';icon.textContent=character.icon;
+  const name=document.createElement('span');name.textContent=character.name;
+  button.append(icon,name);
+  button.addEventListener('click',()=>{
+    selectedCharacter=character.id;
+    for(let i=0;i<characterButtons.length;i++)characterButtons[i].setAttribute('aria-pressed',String(CHARACTERS[i].id===selectedCharacter));
+  });
+  characterButtons.push(button);$('character-select').append(button);
+}
 
 let last=0;
 function loop(now){
