@@ -26,6 +26,10 @@ button{font:inherit;background:#d8232a;color:#fff;border:0;border-radius:10px;pa
 #boss-mode{background:#542276;border:2px solid #ffd23f}
 #levels-mode,#continue-level,#select-levels,#character-continue{background:#225c48;border:2px solid #74e6a5}
 #character-back{background:#58413d;border:2px solid #a68b7c}
+#game-rules{margin-top:10px;text-align:left;font:12px/1.45 system-ui,sans-serif}
+#game-rules summary{padding:8px;border:1px solid #54708d;border-radius:8px;color:#43eaff;cursor:pointer;font:13px "Russo One",sans-serif;text-align:center}
+#game-rules .rules-content{max-height:38vh;overflow:auto;padding:4px 10px}
+#game-rules p{margin:8px 0;font:inherit}
 #character-picker{margin:8px 0 14px}
 #character-picker strong{font-size:13px}
 #character-picker small{display:block;margin-top:5px;font:11px system-ui,sans-serif;opacity:.75}
@@ -77,6 +81,19 @@ button{font:inherit;background:#d8232a;color:#fff;border:0;border-radius:10px;pa
 <button id="boss-mode">Битва с супербоссом</button>
 <button id="levels-mode">Сюжет: 10 уровней</button>
 <button id="character-back" type="button">Выбрать персонажа</button>
+<details id="game-rules">
+<summary>Правила игры</summary>
+<div class="rules-content">
+<p><b>Управление:</b> A/D или ←/→ — движение; W, ↑ или пробел — прыжок; E/Shift — рывок на 0,2 секунды, перезарядка 3 секунды. Персонаж сам целится в ближайшую свинью и стреляет.</p>
+<p><b>Общее:</b> у игрока 100 HP. Выбранные персонаж и скин оружия меняют только внешний вид. Каждые 5 убийств в комбо восстанавливают 10 HP. Лава наносит 20 урона за касание; боссы и чёрные свиньи её переживают.</p>
+<p><b>Бонусы:</b> сердце +30 HP (исчезает через 5 секунд); ядерка уничтожает обычных свиней, но не боссов (исчезает через 3 секунды; в режиме супербосса не появляется); броня на 10 секунд оставляет 40% входящего урона (минимум 1); усиленное оружие на 10 секунд наносит двойной урон и стреляет очередью из трёх пуль; ботинки на 12 секунд ускоряют бег и прыжок; магнит на 10 секунд притягивает бонусы.</p>
+<p><b>Выживание:</b> первые 20 секунд спокойные. Спавн и число врагов растут до пика на 2:10, дальше не увеличиваются. Каждые 20 секунд свиньи усиливают урон и скорострельность, максимум 6 усилений. Боссы появляются примерно раз в 20 секунд, первый — после 40 секунд. Чёрные свиньи имеют втрое больше HP и стреляют двойными пулями.</p>
+<p><b>Боссы:</b> обычный босс наносит 25 урона неоновым взрывом — уходи из круга. Чёрные свиньи и боссы не погибают от лавы.</p>
+<p><b>Супербосс:</b> щит активен, кроме окна уязвимости. Первое окно открывается через 15 секунд, затем каждые 15 секунд, на 1,2 секунды. В это время босс не атакует, но продолжает двигаться — целься и стреляй в треснувший визор. С обычным оружием его можно победить примерно за 5–7 окон. Неоновый взрыв наносит 40–50 урона — уходи из круга.</p>
+<p><b>Сюжет:</b> 10 уровней с отдельным выбором; следующий уровень открывается после прохождения предыдущего. На 5-м уровне — капитан, на 7–9-м чаще появляются чёрные свиньи, на 9-м — чёрный босс, на 10-м — супербосс.</p>
+<p><b>Чит-коды:</b> <code>admingun</code> — ваншот-пушка; <code>adminarmor</code> — бесконечная броня, но не от лавы. Любой чит отключает запись рекорда и открытие уровней в этом раунде.</p>
+</div>
+</details>
 </div>
 <button id="continue-level" hidden>Продолжить</button>
 <button id="select-levels" hidden>Выбрать другой уровень</button>
@@ -116,6 +133,7 @@ function setSkyTheme(){
 }
 const keys={};
 const BOSS_EVERY=20,LEVEL_EVERY=10,SURVIVAL_EASY_TIME=20,SURVIVAL_PEAK_TIME=130,SURVIVAL_MAX_PIG_POWER=6;
+const SUPERBOSS_CYCLE=15,SUPERBOSS_WINDOW=1.2,SUPERBOSS_REPAIR=.65;
 const survivalRamp=()=>Math.max(0,Math.min(1,(time-SURVIVAL_EASY_TIME)/(SURVIVAL_PEAK_TIME-SURVIVAL_EASY_TIME)));
 const survivalPigLimit=()=>2+Math.floor(survivalRamp()*12);
 const survivalSpawnInterval=()=>4.5-survivalRamp()*3.9;
@@ -189,7 +207,7 @@ function fire(e,a,enemy,neon=false){
   const powered=!enemy&&weaponUntil>time,spreads=powered?[-.16,0,.16]:[0],speed=enemy?310:powered?850:750;
   for(const spread of spreads){
     const angle=a+spread;
-    shots.push({x:e.x+e.w/2+Math.cos(angle)*24,y:gy(e)+Math.sin(angle)*24,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,enemy,damage:enemy?enemy:oneShotActive?1e9:powered?2:1,neon:neon||!enemy&&oneShotActive,admin:!enemy&&oneShotActive,life:2.5});
+    shots.push({x:e.x+e.w/2+Math.cos(angle)*24,y:gy(e)+Math.sin(angle)*24,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,enemy,source:e,damage:enemy?enemy:oneShotActive?1e9:powered?2:1,neon:neon||!enemy&&oneShotActive,admin:!enemy&&oneShotActive,life:2.5});
   }
 }
 function addPig(boss){
@@ -228,12 +246,14 @@ function addSuperBoss(){
   boss.superBoss=true;boss.drawW=campaign?96:84;boss.drawH=campaign?72:64;
   boss.hp=boss.max=campaign?39:28;boss.dmg=campaign?16:12;boss.speed=campaign?94:78;boss.cd=1.1;
   boss.y=-boss.h-4;boss.vulnerable=false;boss.attackState='warning';
+  boss.shieldCycle=SUPERBOSS_CYCLE;boss.vulnerabilityTimer=0;boss.visorRestore=0;
   boss.attackTimer=campaign?2.3:2.5;targetBossAttack(boss);boss.slamHit=false;
 }
 function showModeButtons(){
   $('go').hidden=false;$('boss-mode').hidden=false;$('levels-mode').hidden=false;
   $('character-picker').hidden=true;$('mode-menu').hidden=false;
   $('continue-level').hidden=true;$('select-levels').hidden=true;$('level-select').hidden=true;$('level-back').hidden=true;
+  $('game-rules').open=false;
 }
 function showCharacterPicker(){
   $('head').textContent='Выбери персонажа';
@@ -338,13 +358,32 @@ function end(won=false){
 }
 
 function superBossVolley(q,phase){
-  if(phase>=2)for(const dir of [-1,1])shots.push({x:q.x+q.w/2,y:420,vx:dir*360,vy:0,enemy:q.dmg,damage:q.dmg,life:2.5});
+  if(phase>=2)for(const dir of [-1,1])shots.push({x:q.x+q.w/2,y:420,vx:dir*360,vy:0,enemy:q.dmg,source:q,damage:q.dmg,life:2.5});
   if(phase>=3){
     const aim=Math.atan2(p.y+22-gy(q),p.x+p.w/2-q.x-q.w/2);
     for(const spread of [-.3,0,.3])fire(q,aim+spread,50,true);
   }
 }
 function updateSuperBoss(q,dt,phase){
+  q.visorRestore=Math.max(0,q.visorRestore-dt);
+  if(q.vulnerable){
+    q.vulnerabilityTimer-=dt;
+    if(q.vulnerabilityTimer<=0){
+      q.vulnerable=false;q.vulnerabilityTimer=0;q.visorRestore=SUPERBOSS_REPAIR;
+      q.shieldCycle=SUPERBOSS_CYCLE-SUPERBOSS_WINDOW;
+      q.attackState='warning';q.attackTimer=phase===1?2.5:phase===2?2.2:1.9;
+      q.cd=phase===1?1.15:phase===2?.9:.72;targetBossAttack(q);
+    }
+    return;
+  }
+  q.shieldCycle-=dt;
+  if(q.shieldCycle<=0){
+    q.vulnerable=true;q.vulnerabilityTimer=SUPERBOSS_WINDOW;q.attackState='exposed';
+    q.cd=phase===1?1.15:phase===2?.9:.72;
+    shots=shots.filter(s=>s.source!==q);
+    burst(q.x+q.w/2,q.y+q.h/2,'#57f4ff',18);
+    return;
+  }
   q.attackTimer-=dt;
   if(q.attackState==='warning'&&q.attackTimer<=0){
     q.attackState='slam';q.attackTimer=.72;q.slamHit=false;
@@ -355,9 +394,9 @@ function updateSuperBoss(q,dt,phase){
     if(!q.slamHit&&distance<radius+12){
       damage(35+phase*5);burst(q.attackTarget,q.attackTargetY,'#ff35ee',40);burst(q.attackTarget,q.attackTargetY,'#57f4ff',22);q.slamHit=true;
     }
-    if(q.attackTimer<=0){q.attackState='opening';q.vulnerable=true;q.attackTimer=phase===3 ? .9 : 1.15;burst(q.x+q.w/2,q.y+q.h/2,'#57f4ff',22)}
+    if(q.attackTimer<=0){q.attackState='opening';q.attackTimer=.7;burst(q.x+q.w/2,q.y+q.h/2,'#57f4ff',22)}
   }else if(q.attackState==='opening'&&q.attackTimer<=0){
-    q.vulnerable=false;q.attackState='warning';targetBossAttack(q);
+    q.attackState='warning';targetBossAttack(q);
     q.attackTimer=phase===1?2.5:phase===2?2.2:1.9;
   }
 }
@@ -521,7 +560,7 @@ function update(dt){
     q.aim=Math.atan2(p.y+22-gy(q),dx);
     if(q.superBoss){
       updateSuperBoss(q,dt,phase);
-      if((q.cd-=dt)<=0){
+      if(!q.vulnerable&&(q.cd-=dt)<=0){
         const fan=phase===1?0.1:phase===2?0.14:0.18,spreads=[-fan,0,fan];
         for(const spread of spreads)fire(q,q.aim+spread,q.dmg);
         q.cd=phase===1?1.15:phase===2?.9:.72;
@@ -696,6 +735,17 @@ function pig(q){
       visor.addColorStop(0,`hsla(${hue},100%,70%,.8)`);visor.addColorStop(.5,`hsla(${(hue+150)%360},100%,75%,.92)`);visor.addColorStop(1,`hsla(${(hue+270)%360},100%,68%,.8)`);
       g.globalAlpha=.96;g.shadowBlur=14;g.fillStyle=visor;g.beginPath();g.moveTo(glassesX-12,y+1);g.lineTo(glassesX+12,y+1);g.lineTo(glassesX+10,y+8);g.lineTo(glassesX-10,y+8);g.closePath();g.fill();
       g.globalAlpha=.75;g.shadowBlur=0;g.strokeStyle='#eaffff';g.lineWidth=1;g.beginPath();g.moveTo(glassesX-8,y+2);g.lineTo(glassesX+7,y+2);g.stroke();
+      if(q.vulnerable||q.visorRestore>0){
+        const repairProgress=q.vulnerable?0:1-q.visorRestore/SUPERBOSS_REPAIR;
+        const visorCracks=()=>{
+          g.beginPath();g.moveTo(glassesX-2,y+1);g.lineTo(glassesX+1,y+3);g.lineTo(glassesX-2,y+5);g.lineTo(glassesX+4,y+8);
+          g.moveTo(glassesX-2,y+5);g.lineTo(glassesX-7,y+7);g.moveTo(glassesX+1,y+3);g.lineTo(glassesX+7,y+2);g.stroke();
+        };
+        g.globalAlpha=q.vulnerable ? .78+.22*Math.sin(time*24)**2 : repairProgress;
+        g.strokeStyle='#171329';g.shadowColor='#ff43ed';g.shadowBlur=5;g.lineWidth=2.4;visorCracks();
+        g.strokeStyle='#f4ffff';g.shadowColor='#fff';g.shadowBlur=3;g.lineWidth=.7;visorCracks();
+        if(!q.vulnerable){g.globalAlpha=repairProgress;g.strokeStyle='#9dffff';g.shadowBlur=8;g.beginPath();g.moveTo(glassesX-10,y+5);g.lineTo(glassesX-10+20*repairProgress,y+5);g.stroke()}
+      }
     }else{
       const shell=g.createLinearGradient(glassesX-12,y-8,glassesX+12,y+9);
       shell.addColorStop(0,'#345275');shell.addColorStop(.5,'#18263f');shell.addColorStop(1,'#502957');
@@ -832,8 +882,18 @@ function draw(){
   }
   g.textAlign='right';g.fillText(`Уровень ${level()+1}    Время: ${fmt(time)}    Свиньи: ${kills}`,944,30);
   const activeBoss=pigs.find(q=>q.boss);
+  if(activeBoss&&activeBoss.superBoss){
+    const barWidth=Math.min(440,VW-32),barX=(VW-barWidth)/2,barY=40,barColor=activeBoss.vulnerable?'#72ff9a':'#38eaff';
+    const healthRatio=Math.max(0,Math.min(1,activeBoss.hp/activeBoss.max));
+    g.save();g.fillStyle='#050a1deF';g.fillRect(barX,barY,barWidth,28);
+    g.fillStyle='#142238';g.fillRect(barX+4,barY+5,barWidth-8,18);
+    g.fillStyle=barColor;g.fillRect(barX+4,barY+5,(barWidth-8)*healthRatio,18);
+    g.strokeStyle=barColor;g.shadowColor=barColor;g.shadowBlur=10;g.lineWidth=2;g.strokeRect(barX,barY,barWidth,28);
+    g.shadowBlur=0;g.fillStyle='#fff';g.font='15px "Russo One",sans-serif';g.textAlign='center';
+    g.fillText(`СУПЕРБОСС  ${Math.ceil(Math.max(0,activeBoss.hp))} / ${activeBoss.max} HP`,VW/2,barY+19);g.restore();
+  }
   if(activeBoss){
-    const stateLabel=activeBoss.superBoss?(activeBoss.vulnerable?'ЯДРО ОТКРЫТО — СТРЕЛЯЙ!':activeBoss.attackState==='slam'?'НЕОНОВЫЙ ВЗРЫВ! УХОДИ ИЗ КРУГА':'УКЛОНИСЬ ОТ НЕОНОВОЙ ЗОНЫ'):activeBoss.attackState==='slam'?'НЕОНОВЫЙ ВЗРЫВ! УХОДИ ИЗ КРУГА':'БОСС ГОТОВИТ НЕОНОВЫЙ ВЗРЫВ';
+    const stateLabel=activeBoss.superBoss?(activeBoss.vulnerable?`ВИЗОР ТРЕСНУЛ — СТРЕЛЯЙ! ${Math.max(0,activeBoss.vulnerabilityTimer).toFixed(1)}с`:activeBoss.attackState==='slam'?'НЕОНОВЫЙ ВЗРЫВ! УХОДИ ИЗ КРУГА':`ЩИТ АКТИВЕН • ОКНО ЧЕРЕЗ ${Math.ceil(activeBoss.shieldCycle)}с`):activeBoss.attackState==='slam'?'НЕОНОВЫЙ ВЗРЫВ! УХОДИ ИЗ КРУГА':'БОСС ГОТОВИТ НЕОНОВЫЙ ВЗРЫВ';
     g.textAlign='center';g.font='20px "Russo One",sans-serif';g.fillStyle=activeBoss.superBoss&&activeBoss.vulnerable?'#72ff9a':'#ff62e4';
     g.fillText(`${activeBoss.superBoss?`ФАЗА ${superPhase(activeBoss)} • `:''}${gameMode==='levels'?'УРОВЕНЬ '+(campaignStage+1)+'/10 • ':''}${stateLabel}`,VW/2,82);
   }
