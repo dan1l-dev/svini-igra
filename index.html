@@ -22,7 +22,10 @@ h1{margin:0;font-size:clamp(20px,5vw,32px);font-weight:400}
 p{margin:10px 0;line-height:1.6;font-size:15px}
 button{font:inherit;background:#d8232a;color:#fff;border:0;border-radius:10px;padding:12px 28px;cursor:pointer}
 #pad{display:none}
+#pc-dash{display:none;position:fixed;z-index:10;right:16px;bottom:16px;padding:10px 16px;border:2px solid #ffffff99;border-radius:12px;background:#351d20dd;color:#fff;font-size:14px;touch-action:manipulation}
+#pc-dash:disabled{opacity:.55;cursor:default}
 #rotate{display:none}
+@media (pointer:fine){#pc-dash{display:block}}
 @media (pointer:coarse){
   body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
   canvas{width:min(calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right)),calc((100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom))*960/544))}
@@ -42,6 +45,7 @@ button{font:inherit;background:#d8232a;color:#fff;border:0;border-radius:10px;pa
 <body>
 <canvas id="c" width="960" height="544"></canvas>
 <div id="pad"><div><button data-k="L" aria-label="Бежать влево">◀</button><button data-k="R" aria-label="Бежать вправо">▶</button></div><div><button data-k="J" aria-label="Прыгать">▲</button><button data-dash aria-label="Рывок">⚡</button></div></div>
+<button id="pc-dash" type="button" aria-label="Рывок">⚡ РЫВОК (E/Shift)</button>
 <div id="menu"><div id="card">
 <h1 id="head"></h1>
 <p id="text">Продержись как можно дольше!<br>A / D — бежать, W или пробел — прыгать, E / Shift — рывок<br>Стрельба по ближайшей свинье — автоматически<br>Ботинки ускоряют, магнит притягивает бонусы<br>Комбо из 5 убийств лечит на 10 HP</p>
@@ -49,7 +53,7 @@ button{font:inherit;background:#d8232a;color:#fff;border:0;border-radius:10px;pa
 </div></div>
 <div id="rotate"><div>Поверни телефон горизонтально<span>Так игровое поле и кнопки будут удобнее</span></div></div>
 <script>
-const $=id=>document.getElementById(id),cv=$('c'),g=cv.getContext('2d');
+const $=id=>document.getElementById(id),cv=$('c'),g=cv.getContext('2d'),pcDash=$('pc-dash');
 const T=32,W=48,H=17,VW=960,G=1800;
 const map=[...Array(H)].map(()=>Array(W).fill(0));
 const box=(x,y,w,h,v=1)=>{for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)map[j][i]=v};
@@ -309,6 +313,9 @@ function drawPickup(item){
   g.restore();
 }
 function draw(){
+  const dashLabel=dashCooldown>0?`⚡ РЫВОК ${Math.ceil(dashCooldown)}с`:'⚡ РЫВОК (E/Shift)';
+  if(pcDash.textContent!==dashLabel)pcDash.textContent=dashLabel;
+  pcDash.disabled=!run||dashCooldown>0;
   rect(sky,0,0,VW,544);
   g.save();g.translate(-cam,0);
   const t=performance.now()/300;
@@ -373,6 +380,7 @@ for(const b of document.querySelectorAll('[data-dash]')){
   b.addEventListener('pointerdown',dash);
   b.addEventListener('click',dash);
 }
+pcDash.addEventListener('click',()=>activateDash());
 for(const name of ['gesturestart','gesturechange','gestureend'])addEventListener(name,e=>e.preventDefault(),{passive:false});
 document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
 let lastTouchEnd=0;
