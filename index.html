@@ -94,7 +94,7 @@ button{font:inherit;background:#d8232a;color:#fff;border:0;border-radius:10px;pa
 <p><b>Бонусы:</b> сердце +30 HP (исчезает через 5 секунд); ядерка уничтожает обычных свиней, но не боссов (исчезает через 3 секунды; в режиме супербосса не появляется); броня на 10 секунд оставляет 40% входящего урона (минимум 1); усиленное оружие на 10 секунд наносит двойной урон и стреляет очередью из трёх пуль; ботинки на 12 секунд ускоряют бег и прыжок; магнит на 10 секунд притягивает бонусы.</p>
 <p><b>Выживание:</b> первые 20 секунд спокойные. Спавн и число врагов растут до пика на 2:10, дальше не увеличиваются. Каждые 20 секунд свиньи усиливают урон и скорострельность, максимум 6 усилений. Боссы появляются примерно раз в 20 секунд, первый — после 40 секунд. Чёрные свиньи имеют втрое больше HP и стреляют двойными пулями.</p>
 <p><b>Боссы:</b> обычный босс наносит 25 урона неоновым взрывом — уходи из круга. Чёрные свиньи и боссы не погибают от лавы.</p>
-<p><b>Супербосс:</b> в лёгком режиме щит активен, кроме окна уязвимости. Первое окно открывается через 15 секунд, затем каждые 15 секунд, на 1,2 секунды. В это время босс не атакует, но продолжает двигаться — целься и стреляй в треснувший визор. С обычным оружием его можно победить примерно за 5–7 окон. В сложном режиме HP, скорость и урон пуль ×1,5, окно 0,8 секунды и взрыв убивает с одного попадания. В невозможном — HP ×3 от сложного, скорость и частота взрывов ×2, урон пуль ×2; окно 0,8 секунды, взрыв тоже убивает с одного попадания.</p>
+<p><b>Супербосс:</b> в лёгком режиме щит активен, кроме окна уязвимости. Первое окно открывается через 15 секунд, затем каждые 15 секунд, на 1,2 секунды. В это время босс замирает и не атакует — целься и стреляй в треснувший визор. С обычным оружием его можно победить примерно за 5–7 окон. В сложном режиме HP, скорость и урон пуль ×1,5, окно 0,8 секунды и взрыв убивает с одного попадания. В невозможном — HP ×3 от сложного, скорость и частота взрывов ×2, урон пуль ×2; окно 0,8 секунды, взрыв тоже убивает с одного попадания.</p>
 <p><b>Сюжет:</b> 10 уровней с отдельным выбором; следующий уровень открывается после прохождения предыдущего. На 5-м уровне — капитан, на 7–9-м чаще появляются чёрные свиньи, на 9-м — чёрный босс, на 10-м — супербосс.</p>
 <p><b>Чит-коды:</b> <code>admingun</code> — ваншот-пушка; <code>adminarmor</code> — бесконечная броня, но не от лавы. Любой чит отключает запись рекорда и открытие уровней в этом раунде.</p>
 </div>
@@ -268,7 +268,7 @@ function addSuperBoss(difficulty='easy'){
   boss.vulnerabilityDuration=campaign?SUPERBOSS_WINDOW:settings.window;
   boss.explosionFrequency=campaign?1:settings.explosionFrequency;boss.oneShotBlast=!campaign&&settings.oneShotBlast;
   boss.slamDuration=.72/boss.explosionFrequency;boss.openingDuration=.7/boss.explosionFrequency;
-  boss.shieldCycle=SUPERBOSS_CYCLE;boss.vulnerabilityTimer=0;boss.visorRestore=0;
+  boss.shieldCycle=SUPERBOSS_CYCLE;boss.vulnerabilityTimer=0;boss.visorRestore=0;boss.visorBreak=0;
   boss.attackTimer=(campaign?2.3:2.5)/boss.explosionFrequency;targetBossAttack(boss);boss.slamHit=false;
 }
 function showModeButtons(){
@@ -396,6 +396,7 @@ function superBossVolley(q,phase){
 function updateSuperBoss(q,dt,phase){
   q.visorRestore=Math.max(0,q.visorRestore-dt);
   if(q.vulnerable){
+    q.visorBreak=Math.min(.28,q.visorBreak+dt);
     q.vulnerabilityTimer-=dt;
     if(q.vulnerabilityTimer<=0){
       q.vulnerable=false;q.vulnerabilityTimer=0;q.visorRestore=SUPERBOSS_REPAIR;
@@ -407,10 +408,12 @@ function updateSuperBoss(q,dt,phase){
   }
   q.shieldCycle-=dt;
   if(q.shieldCycle<=0){
-    q.vulnerable=true;q.vulnerabilityTimer=q.vulnerabilityDuration;q.attackState='exposed';
+    q.exposedDir=q.dir;q.exposedAim=q.aim;
+    q.vulnerable=true;q.vulnerabilityTimer=q.vulnerabilityDuration;q.visorBreak=0;q.attackState='exposed';
     q.cd=phase===1?1.15:phase===2?.9:.72;
     shots=shots.filter(s=>s.source!==q);
     burst(q.x+q.w/2,q.y+q.h/2,'#57f4ff',18);
+    burst(q.x+q.w/2,q.y+q.h/2,'#ff35ee',30);burst(q.x+q.w/2,q.y+q.h/2,'#fff',14);
     return;
   }
   q.attackTimer-=dt;
@@ -572,21 +575,27 @@ function update(dt){
   }
   for(const q of pigs){
     const dx=p.x+p.w/2-q.x-q.w/2,dy=p.y+p.h-q.y-q.h,enraged=q.boss&&q.hp<=q.max/2,phase=q.superBoss?superPhase(q):0;
-    const waypoint=q.boss?bossWaypoint(q,p.x+p.w/2,p.y+p.h/2):{x:p.x+p.w/2,y:p.y+p.h/2,pathing:false};
-    const moveDx=waypoint.x-q.x-q.w/2;
-    let horizontalDir=Math.abs(moveDx)<1?0:Math.sign(moveDx);
-    q.dir=horizontalDir|| (dx<0?-1:1);
-    const wallAhead=tile(q.x+q.w/2+q.dir*(q.w/2+4),q.y+q.h/2)===1;
-    const nearDistance=q.boss?36:130,nearPlayer=!waypoint.pathing&&Math.abs(dx)<nearDistance&&Math.abs(dy)<60,blocked=q.wall||wallAhead;
-    q.vx=nearPlayer&&!(q.boss&&blocked)?0:horizontalDir*(q.ground?q.speed*(enraged?1.6:1):q.leap?190:0);
-    if(q.ground){
-      q.leap=false;
-      const pitAhead=q.vx&&tile(q.x+q.w/2+q.dir*(q.w/2+13),q.y+q.h+40)===2;
-      const jumpToWaypoint=waypoint.pathing&&waypoint.jump,jumpToPlayer=!waypoint.pathing&&(q.boss?dy<-60:dy<-60&&Math.random()<dt*1.5);
-      if(q.wall||wallAhead||pitAhead||jumpToWaypoint||jumpToPlayer){q.vy=q.boss?-740:-660;q.leap=true}
+    const frozenForExposure=q.superBoss&&(q.vulnerable||q.shieldCycle<=dt);
+    if(frozenForExposure){
+      if(!q.vulnerable){q.exposedDir=q.dir;q.exposedAim=q.aim}
+      q.vx=0;q.vy=0;q.leap=false;q.dir=q.exposedDir??q.dir;q.aim=q.exposedAim??q.aim;
+    }else{
+      const waypoint=q.boss?bossWaypoint(q,p.x+p.w/2,p.y+p.h/2):{x:p.x+p.w/2,y:p.y+p.h/2,pathing:false};
+      const moveDx=waypoint.x-q.x-q.w/2;
+      const horizontalDir=Math.abs(moveDx)<1?0:Math.sign(moveDx);
+      q.dir=horizontalDir||(dx<0?-1:1);
+      const wallAhead=tile(q.x+q.w/2+q.dir*(q.w/2+4),q.y+q.h/2)===1;
+      const nearDistance=q.boss?36:130,nearPlayer=!waypoint.pathing&&Math.abs(dx)<nearDistance&&Math.abs(dy)<60,blocked=q.wall||wallAhead;
+      q.vx=nearPlayer&&!(q.boss&&blocked)?0:horizontalDir*(q.ground?q.speed*(enraged?1.6:1):q.leap?190:0);
+      if(q.ground){
+        q.leap=false;
+        const pitAhead=q.vx&&tile(q.x+q.w/2+q.dir*(q.w/2+13),q.y+q.h+40)===2;
+        const jumpToWaypoint=waypoint.pathing&&waypoint.jump,jumpToPlayer=!waypoint.pathing&&(q.boss?dy<-60:dy<-60&&Math.random()<dt*1.5);
+        if(q.wall||wallAhead||pitAhead||jumpToWaypoint||jumpToPlayer){q.vy=q.boss?-740:-660;q.leap=true}
+      }
+      move(q,dt);
+      q.aim=Math.atan2(p.y+22-gy(q),dx);
     }
-    move(q,dt);
-    q.aim=Math.atan2(p.y+22-gy(q),dx);
     if(q.superBoss){
       updateSuperBoss(q,dt,phase);
       if(!q.vulnerable&&(q.cd-=dt)<=0){
@@ -603,7 +612,7 @@ function update(dt){
       q.cd=(enraged ? .9+Math.random()*.4 : 1.4+Math.random()*1.6)*q.fireRate;
       }
     }
-    if(lava(q)){
+    if(lava(q)&&!frozenForExposure){
       if(q.boss||q.black){q.y=Math.floor((q.y+q.h)/T)*T-q.h;q.vy=-720;q.leap=true}
       else{q.hp=0;q.burnt=true;registerKill(false)}
     }
@@ -756,6 +765,7 @@ function pig(q){
     };
     g.save();
     if(q.superBoss){
+      if(q.vulnerable)g.translate(Math.sin(time*42)*1.6,Math.cos(time*35)*1.1);
       const shell=g.createLinearGradient(glassesX-12,y-10,glassesX+12,y+10);
       shell.addColorStop(0,`hsla(${hue},100%,62%,.6)`);shell.addColorStop(.5,`hsla(${(hue+120)%360},100%,58%,.48)`);shell.addColorStop(1,`hsla(${(hue+240)%360},100%,62%,.6)`);
       g.globalAlpha=.72;g.fillStyle=shell;helmetPath();g.fill();
@@ -766,13 +776,25 @@ function pig(q){
       g.globalAlpha=.75;g.shadowBlur=0;g.strokeStyle='#eaffff';g.lineWidth=1;g.beginPath();g.moveTo(glassesX-8,y+2);g.lineTo(glassesX+7,y+2);g.stroke();
       if(q.vulnerable||q.visorRestore>0){
         const repairProgress=q.vulnerable?0:1-q.visorRestore/SUPERBOSS_REPAIR;
+        const crackProgress=q.vulnerable?Math.min(1,q.visorBreak/.28):1;
+        const crackAlpha=q.vulnerable ? .78+.22*Math.sin(time*24)**2 : 1-repairProgress;
         const visorCracks=()=>{
-          g.beginPath();g.moveTo(glassesX-2,y+1);g.lineTo(glassesX+1,y+3);g.lineTo(glassesX-2,y+5);g.lineTo(glassesX+4,y+8);
-          g.moveTo(glassesX-2,y+5);g.lineTo(glassesX-7,y+7);g.moveTo(glassesX+1,y+3);g.lineTo(glassesX+7,y+2);g.stroke();
+          const spread=crackProgress;
+          g.beginPath();
+          g.moveTo(glassesX,y+5);g.lineTo(glassesX-3*spread,y+2);g.lineTo(glassesX-2*spread,y-2);g.lineTo(glassesX-11*spread,y-6);
+          g.moveTo(glassesX-3*spread,y+2);g.lineTo(glassesX-11*spread,y+4);
+          g.moveTo(glassesX,y+5);g.lineTo(glassesX+4*spread,y+2);g.lineTo(glassesX+2*spread,y-2);g.lineTo(glassesX+11*spread,y-5);
+          g.moveTo(glassesX+4*spread,y+2);g.lineTo(glassesX+10*spread,y+7);
+          g.moveTo(glassesX,y+5);g.lineTo(glassesX-2*spread,y+9);g.lineTo(glassesX-8*spread,y+10);
+          g.moveTo(glassesX,y+5);g.lineTo(glassesX+2*spread,y+9);g.lineTo(glassesX+8*spread,y+10);g.stroke();
         };
-        g.globalAlpha=q.vulnerable ? .78+.22*Math.sin(time*24)**2 : repairProgress;
-        g.strokeStyle='#171329';g.shadowColor='#ff43ed';g.shadowBlur=5;g.lineWidth=2.4;visorCracks();
-        g.strokeStyle='#f4ffff';g.shadowColor='#fff';g.shadowBlur=3;g.lineWidth=.7;visorCracks();
+        if(q.vulnerable){
+          g.globalAlpha=.16+.18*Math.sin(time*32)**2;g.fillStyle='#ff20dc';g.shadowColor='#ff20dc';g.shadowBlur=18;g.fillRect(glassesX-13,y-1,26,10);
+        }
+        g.globalAlpha=crackAlpha;g.lineCap='round';g.lineJoin='round';
+        g.strokeStyle='#171329';g.shadowColor='#ff43ed';g.shadowBlur=q.vulnerable?18:5;g.lineWidth=5;visorCracks();
+        g.strokeStyle='#ff48e5';g.shadowColor='#ff2ce3';g.shadowBlur=q.vulnerable?14:4;g.lineWidth=3;visorCracks();
+        g.strokeStyle='#fff';g.shadowColor='#fff';g.shadowBlur=q.vulnerable?9:3;g.lineWidth=1.5;visorCracks();
         if(!q.vulnerable){g.globalAlpha=repairProgress;g.strokeStyle='#9dffff';g.shadowBlur=8;g.beginPath();g.moveTo(glassesX-10,y+5);g.lineTo(glassesX-10+20*repairProgress,y+5);g.stroke()}
       }
     }else{
