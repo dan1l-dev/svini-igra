@@ -39,7 +39,7 @@ button{font:inherit;background:#d8232a;color:#fff;border:0;border-radius:10px;pa
 <canvas id="c" width="960" height="544"></canvas>
 <div id="pad"><div><button data-k="L" aria-label="Бежать влево">◀</button><button data-k="R" aria-label="Бежать вправо">▶</button></div><div><button data-k="J" aria-label="Прыгать">▲</button></div></div>
 <div id="menu"><div id="card">
-<h1 id="head">ХАРАМ!</h1>
+<h1 id="head"></h1>
 <p id="text">Продержись как можно дольше!<br>A / D — бежать, W или пробел — прыгать<br>Стрельба по ближайшей свинье — автоматически<br>Собирай сердечки, броню, усиленное оружие и ядерки!</p>
 <button id="go">Играть</button>
 </div></div>
@@ -123,7 +123,7 @@ function end(){
   run=false;
   let best=time;
   try{best=Math.max(time,+localStorage.getItem('cola-best')||0);localStorage.setItem('cola-best',best)}catch{}
-  $('head').textContent='ХАРАМ!';
+  $('head').textContent='тебя убили!';
   $('text').innerHTML=`Ты продержался: ${fmt(time)}<br>Свиней убито: ${kills}<br>Из них боссов: ${bosses}<br>Лучшее время: ${fmt(best)}`;
   $('go').textContent='Играть ещё раз';$('menu').hidden=false;
 }
