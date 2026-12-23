@@ -22,10 +22,15 @@ h1{margin:0;font-size:clamp(20px,5vw,32px);font-weight:400}
 p{margin:10px 0;line-height:1.6;font-size:15px}
 button{font:inherit;background:#d8232a;color:#fff;border:0;border-radius:10px;padding:12px 28px;cursor:pointer}
 #go,#boss-mode,#levels-mode,#continue-level,#select-levels,#level-back,#character-continue,#character-back{display:block;width:100%;margin-top:8px}
-#go[hidden],#boss-mode[hidden],#levels-mode[hidden],#continue-level[hidden],#select-levels[hidden],#level-back[hidden],#character-picker[hidden],#mode-menu[hidden],#level-select[hidden]{display:none}
+#go[hidden],#boss-mode[hidden],#levels-mode[hidden],#continue-level[hidden],#select-levels[hidden],#level-back[hidden],#character-picker[hidden],#mode-menu[hidden],#boss-difficulty-menu[hidden],#level-select[hidden]{display:none}
 #boss-mode{background:#542276;border:2px solid #ffd23f}
 #levels-mode,#continue-level,#select-levels,#character-continue{background:#225c48;border:2px solid #74e6a5}
 #character-back{background:#58413d;border:2px solid #a68b7c}
+#boss-difficulty-menu button{display:block;width:100%;margin-top:8px}
+#boss-difficulty-easy{background:#225c48;border:2px solid #74e6a5}
+#boss-difficulty-hard{background:#9a5424;border:2px solid #ffc45a}
+#boss-difficulty-impossible{background:#7d213e;border:2px solid #ff4d7d}
+#boss-difficulty-back{background:#58413d;border:2px solid #a68b7c}
 #game-rules{margin-top:10px;text-align:left;font:12px/1.45 system-ui,sans-serif}
 #game-rules summary{padding:8px;border:1px solid #54708d;border-radius:8px;color:#43eaff;cursor:pointer;font:13px "Russo One",sans-serif;text-align:center}
 #game-rules .rules-content{max-height:38vh;overflow:auto;padding:4px 10px}
@@ -89,11 +94,17 @@ button{font:inherit;background:#d8232a;color:#fff;border:0;border-radius:10px;pa
 <p><b>Бонусы:</b> сердце +30 HP (исчезает через 5 секунд); ядерка уничтожает обычных свиней, но не боссов (исчезает через 3 секунды; в режиме супербосса не появляется); броня на 10 секунд оставляет 40% входящего урона (минимум 1); усиленное оружие на 10 секунд наносит двойной урон и стреляет очередью из трёх пуль; ботинки на 12 секунд ускоряют бег и прыжок; магнит на 10 секунд притягивает бонусы.</p>
 <p><b>Выживание:</b> первые 20 секунд спокойные. Спавн и число врагов растут до пика на 2:10, дальше не увеличиваются. Каждые 20 секунд свиньи усиливают урон и скорострельность, максимум 6 усилений. Боссы появляются примерно раз в 20 секунд, первый — после 40 секунд. Чёрные свиньи имеют втрое больше HP и стреляют двойными пулями.</p>
 <p><b>Боссы:</b> обычный босс наносит 25 урона неоновым взрывом — уходи из круга. Чёрные свиньи и боссы не погибают от лавы.</p>
-<p><b>Супербосс:</b> щит активен, кроме окна уязвимости. Первое окно открывается через 15 секунд, затем каждые 15 секунд, на 1,2 секунды. В это время босс не атакует, но продолжает двигаться — целься и стреляй в треснувший визор. С обычным оружием его можно победить примерно за 5–7 окон. Неоновый взрыв наносит 40–50 урона — уходи из круга.</p>
+<p><b>Супербосс:</b> в лёгком режиме щит активен, кроме окна уязвимости. Первое окно открывается через 15 секунд, затем каждые 15 секунд, на 1,2 секунды. В это время босс не атакует, но продолжает двигаться — целься и стреляй в треснувший визор. С обычным оружием его можно победить примерно за 5–7 окон. В сложном режиме HP, скорость и урон пуль ×1,5, окно 0,8 секунды и взрыв убивает с одного попадания. В невозможном — HP ×3 от сложного, скорость и частота взрывов ×2, урон пуль ×2; окно 0,8 секунды, взрыв тоже убивает с одного попадания.</p>
 <p><b>Сюжет:</b> 10 уровней с отдельным выбором; следующий уровень открывается после прохождения предыдущего. На 5-м уровне — капитан, на 7–9-м чаще появляются чёрные свиньи, на 9-м — чёрный босс, на 10-м — супербосс.</p>
 <p><b>Чит-коды:</b> <code>admingun</code> — ваншот-пушка; <code>adminarmor</code> — бесконечная броня, но не от лавы. Любой чит отключает запись рекорда и открытие уровней в этом раунде.</p>
 </div>
 </details>
+</div>
+<div id="boss-difficulty-menu" hidden>
+<button id="boss-difficulty-easy" data-boss-difficulty="easy" type="button">Лёгкий</button>
+<button id="boss-difficulty-hard" data-boss-difficulty="hard" type="button">Сложный</button>
+<button id="boss-difficulty-impossible" data-boss-difficulty="impossible" type="button">Невозможный</button>
+<button id="boss-difficulty-back" type="button">Назад к режимам</button>
 </div>
 <button id="continue-level" hidden>Продолжить</button>
 <button id="select-levels" hidden>Выбрать другой уровень</button>
@@ -134,6 +145,11 @@ function setSkyTheme(){
 const keys={};
 const BOSS_EVERY=20,LEVEL_EVERY=10,SURVIVAL_EASY_TIME=20,SURVIVAL_PEAK_TIME=130,SURVIVAL_MAX_PIG_POWER=6;
 const SUPERBOSS_CYCLE=15,SUPERBOSS_WINDOW=1.2,SUPERBOSS_REPAIR=.65;
+const SUPERBOSS_DIFFICULTIES={
+  easy:{label:'ЛЁГКИЙ',hp:28,speed:78,bulletDamage:12,window:1.2,explosionFrequency:1,oneShotBlast:false},
+  hard:{label:'СЛОЖНЫЙ',hp:42,speed:117,bulletDamage:18,window:.8,explosionFrequency:1,oneShotBlast:true},
+  impossible:{label:'НЕВОЗМОЖНЫЙ',hp:126,speed:234,bulletDamage:36,window:.8,explosionFrequency:2,oneShotBlast:true}
+};
 const survivalRamp=()=>Math.max(0,Math.min(1,(time-SURVIVAL_EASY_TIME)/(SURVIVAL_PEAK_TIME-SURVIVAL_EASY_TIME)));
 const survivalPigLimit=()=>2+Math.floor(survivalRamp()*12);
 const survivalSpawnInterval=()=>4.5-survivalRamp()*3.9;
@@ -240,25 +256,38 @@ function addPickup(type){
   pickupSpots.push({x:pick.x,y:pick.y});
   if(pickupSpots.length>8)pickupSpots.shift();
 }
-function addSuperBoss(){
+function addSuperBoss(difficulty='easy'){
   addPig(true);
   const boss=pigs[pigs.length-1],campaign=gameMode==='levels';
+  const settings=SUPERBOSS_DIFFICULTIES[difficulty]||SUPERBOSS_DIFFICULTIES.easy;
   boss.superBoss=true;boss.drawW=campaign?96:84;boss.drawH=campaign?72:64;
-  boss.hp=boss.max=campaign?39:28;boss.dmg=campaign?16:12;boss.speed=campaign?94:78;boss.cd=1.1;
+  boss.difficulty=campaign?'easy':difficulty;
+  boss.hp=boss.max=campaign?39:settings.hp;boss.dmg=campaign?16:settings.bulletDamage;boss.speed=campaign?94:settings.speed;boss.cd=1.1;
+  boss.bulletDamageScale=campaign?1:settings.bulletDamage/12;
   boss.y=-boss.h-4;boss.vulnerable=false;boss.attackState='warning';
+  boss.vulnerabilityDuration=campaign?SUPERBOSS_WINDOW:settings.window;
+  boss.explosionFrequency=campaign?1:settings.explosionFrequency;boss.oneShotBlast=!campaign&&settings.oneShotBlast;
+  boss.slamDuration=.72/boss.explosionFrequency;boss.openingDuration=.7/boss.explosionFrequency;
   boss.shieldCycle=SUPERBOSS_CYCLE;boss.vulnerabilityTimer=0;boss.visorRestore=0;
-  boss.attackTimer=campaign?2.3:2.5;targetBossAttack(boss);boss.slamHit=false;
+  boss.attackTimer=(campaign?2.3:2.5)/boss.explosionFrequency;targetBossAttack(boss);boss.slamHit=false;
 }
 function showModeButtons(){
   $('go').hidden=false;$('boss-mode').hidden=false;$('levels-mode').hidden=false;
-  $('character-picker').hidden=true;$('mode-menu').hidden=false;
+  $('character-picker').hidden=true;$('mode-menu').hidden=false;$('boss-difficulty-menu').hidden=true;
   $('continue-level').hidden=true;$('select-levels').hidden=true;$('level-select').hidden=true;$('level-back').hidden=true;
   $('game-rules').open=false;
+}
+function showBossDifficultyMenu(){
+  $('head').textContent='Выбери сложность';
+  $('text').textContent='Лёгкий — текущая версия. Сложный — скорость, HP и урон пуль ×1,5, окно уязвимости 0,8 с, взрыв убивает с одного попадания. Невозможный — HP ×3 от сложного, скорость и частота взрывов ×2, урон пуль ×2, окно 0,8 с; взрыв тоже убивает с одного попадания.';
+  $('character-picker').hidden=true;$('mode-menu').hidden=true;$('boss-difficulty-menu').hidden=false;
+  $('continue-level').hidden=true;$('select-levels').hidden=true;$('level-select').hidden=true;$('level-back').hidden=true;
+  $('menu').hidden=false;
 }
 function showCharacterPicker(){
   $('head').textContent='Выбери персонажа';
   $('text').textContent='Выбери персонажа и скин оружия, затем выбери режим игры.';
-  $('character-picker').hidden=false;$('mode-menu').hidden=true;
+  $('character-picker').hidden=false;$('mode-menu').hidden=true;$('boss-difficulty-menu').hidden=true;
   $('continue-level').hidden=true;$('select-levels').hidden=true;$('level-select').hidden=true;$('level-back').hidden=true;
   $('menu').hidden=false;
 }
@@ -266,7 +295,7 @@ function showLevelSelect(){
   $('head').textContent='Выбери уровень';
   $('text').textContent=`Открыт уровень ${campaignUnlocked+1} из ${CAMPAIGN.length}. Чтобы открыть следующий, пройди предыдущий.`;
   $('go').hidden=true;$('boss-mode').hidden=true;$('levels-mode').hidden=true;
-  $('character-picker').hidden=true;$('mode-menu').hidden=true;
+  $('character-picker').hidden=true;$('mode-menu').hidden=true;$('boss-difficulty-menu').hidden=true;
   $('continue-level').hidden=true;$('select-levels').hidden=true;$('level-select').hidden=false;$('level-back').hidden=false;
   refreshLevelSelect();
   $('menu').hidden=false;
@@ -288,7 +317,7 @@ function showCampaignIntro(previous=''){
   $('head').textContent=`Уровень ${campaignStage+1}/10 — ${mission.title}`;
   $('text').innerHTML=`${previous?`${previous}<br><br>`:''}${mission.story}<br><br><b>Задача:</b> ${mission.objective}`;
   $('go').hidden=true;$('boss-mode').hidden=true;$('levels-mode').hidden=true;$('continue-level').hidden=false;
-  $('character-picker').hidden=true;$('mode-menu').hidden=true;
+  $('character-picker').hidden=true;$('mode-menu').hidden=true;$('boss-difficulty-menu').hidden=true;
   $('select-levels').hidden=false;$('level-select').hidden=true;$('level-back').hidden=true;
   $('continue-level').textContent=`Начать уровень ${campaignStage+1}`;
   $('menu').hidden=false;
@@ -329,15 +358,15 @@ function completeCampaignLevel(){
   campaignStage++;
   showCampaignIntro(completed.outro);
 }
-function reset(mode='survival'){
+function reset(mode='survival',bossDifficulty='easy'){
   gameMode=mode;run=false;
   p={x:29*T,y:12*T,w:22,h:44,vx:0,vy:0,hp:100,cd:0,dir:1,aim:0};
   pigs=[];shots=[];bits=[];pickups=[];pickupSpots=[];time=kills=hurt=bosses=warn=powerWarn=0;spawn=mode==='survival'?4.5:1;nextBoss=mode==='survival'?SURVIVAL_EASY_TIME+BOSS_EVERY:BOSS_EVERY;nextHeart=mode==='superboss'?8:10;nextNuke=30;nextArmor=mode==='superboss'?15:20;nextWeapon=mode==='superboss'?18:25;nextBoots=mode==='superboss'?25:35;nextMagnet=45;nextPigPower=mode==='survival'?SURVIVAL_EASY_TIME+10:20;pigPowerLevel=0;campaignStage=campaignStartStage=campaignKills=0;campaignBossSpawned=false;armorUntil=weaponUntil=bootsUntil=magnetUntil=0;dashTime=dashCooldown=combo=comboTimer=0;dashDir=1;oneShotActive=adminArmorActive=cheatUsed=false;cam=p.x-VW/2;
   setSkyTheme();
-  if(mode==='superboss')addSuperBoss();
+  if(mode==='superboss')addSuperBoss(bossDifficulty);
 }
-function start(mode='survival'){
-  reset(mode);
+function start(mode='survival',bossDifficulty='easy'){
+  reset(mode,bossDifficulty);
   if(mode==='levels'){showLevelSelect();return}
   run=true;$('menu').hidden=true;$('go').blur();focus();
 }
@@ -361,7 +390,7 @@ function superBossVolley(q,phase){
   if(phase>=2)for(const dir of [-1,1])shots.push({x:q.x+q.w/2,y:420,vx:dir*360,vy:0,enemy:q.dmg,source:q,damage:q.dmg,life:2.5});
   if(phase>=3){
     const aim=Math.atan2(p.y+22-gy(q),p.x+p.w/2-q.x-q.w/2);
-    for(const spread of [-.3,0,.3])fire(q,aim+spread,50,true);
+    for(const spread of [-.3,0,.3])fire(q,aim+spread,50*q.bulletDamageScale,true);
   }
 }
 function updateSuperBoss(q,dt,phase){
@@ -370,15 +399,15 @@ function updateSuperBoss(q,dt,phase){
     q.vulnerabilityTimer-=dt;
     if(q.vulnerabilityTimer<=0){
       q.vulnerable=false;q.vulnerabilityTimer=0;q.visorRestore=SUPERBOSS_REPAIR;
-      q.shieldCycle=SUPERBOSS_CYCLE-SUPERBOSS_WINDOW;
-      q.attackState='warning';q.attackTimer=phase===1?2.5:phase===2?2.2:1.9;
+      q.shieldCycle=SUPERBOSS_CYCLE-q.vulnerabilityDuration;
+      q.attackState='warning';q.attackTimer=(phase===1?2.5:phase===2?2.2:1.9)/q.explosionFrequency;
       q.cd=phase===1?1.15:phase===2?.9:.72;targetBossAttack(q);
     }
     return;
   }
   q.shieldCycle-=dt;
   if(q.shieldCycle<=0){
-    q.vulnerable=true;q.vulnerabilityTimer=SUPERBOSS_WINDOW;q.attackState='exposed';
+    q.vulnerable=true;q.vulnerabilityTimer=q.vulnerabilityDuration;q.attackState='exposed';
     q.cd=phase===1?1.15:phase===2?.9:.72;
     shots=shots.filter(s=>s.source!==q);
     burst(q.x+q.w/2,q.y+q.h/2,'#57f4ff',18);
@@ -386,18 +415,18 @@ function updateSuperBoss(q,dt,phase){
   }
   q.attackTimer-=dt;
   if(q.attackState==='warning'&&q.attackTimer<=0){
-    q.attackState='slam';q.attackTimer=.72;q.slamHit=false;
+    q.attackState='slam';q.attackTimer=q.slamDuration;q.slamHit=false;
     burst(q.attackTarget,q.attackTargetY,'#ff35ee',32);burst(q.attackTarget,q.attackTargetY,'#57f4ff',18);superBossVolley(q,phase);
   }else if(q.attackState==='slam'){
-    const radius=38+(1-Math.max(0,q.attackTimer)/.72)*(BOSS_BLAST_RADIUS-38);
+    const radius=38+(1-Math.max(0,q.attackTimer)/q.slamDuration)*(BOSS_BLAST_RADIUS-38);
     const distance=Math.hypot(p.x+p.w/2-q.attackTarget,p.y+p.h/2-q.attackTargetY);
     if(!q.slamHit&&distance<radius+12){
-      damage(35+phase*5);burst(q.attackTarget,q.attackTargetY,'#ff35ee',40);burst(q.attackTarget,q.attackTargetY,'#57f4ff',22);q.slamHit=true;
+      damage(q.oneShotBlast?1e9:35+phase*5);burst(q.attackTarget,q.attackTargetY,'#ff35ee',40);burst(q.attackTarget,q.attackTargetY,'#57f4ff',22);q.slamHit=true;
     }
-    if(q.attackTimer<=0){q.attackState='opening';q.attackTimer=.7;burst(q.x+q.w/2,q.y+q.h/2,'#57f4ff',22)}
+    if(q.attackTimer<=0){q.attackState='opening';q.attackTimer=q.openingDuration;burst(q.x+q.w/2,q.y+q.h/2,'#57f4ff',22)}
   }else if(q.attackState==='opening'&&q.attackTimer<=0){
     q.attackState='warning';targetBossAttack(q);
-    q.attackTimer=phase===1?2.5:phase===2?2.2:1.9;
+    q.attackTimer=(phase===1?2.5:phase===2?2.2:1.9)/q.explosionFrequency;
   }
 }
 function updateRegularBoss(q,dt,phase){
@@ -833,7 +862,7 @@ function draw(){
     }
   }
   for(const q of pigs)if(q.boss&&['warning','slam'].includes(q.attackState)){
-    const warning=q.attackState==='warning',maxRadius=q.superBoss?BOSS_BLAST_RADIUS:REGULAR_BOSS_BLAST_RADIUS,radius=warning?maxRadius:38+(1-Math.max(0,q.attackTimer)/.72)*(maxRadius-38);
+    const warning=q.attackState==='warning',maxRadius=q.superBoss?BOSS_BLAST_RADIUS:REGULAR_BOSS_BLAST_RADIUS,slamDuration=q.superBoss?q.slamDuration:.72,radius=warning?maxRadius:38+(1-Math.max(0,q.attackTimer)/slamDuration)*(maxRadius-38);
     g.save();g.globalAlpha=warning ? .55 : .82;g.shadowColor=warning?'#57f4ff':'#ff35ee';g.shadowBlur=warning?12:28;
     g.fillStyle=warning?'rgba(87,244,255,.07)':'rgba(255,53,238,.18)';
     g.beginPath();g.arc(q.attackTarget,q.attackTargetY,radius,0,Math.PI*2);g.fill();
@@ -890,7 +919,8 @@ function draw(){
     g.fillStyle=barColor;g.fillRect(barX+4,barY+5,(barWidth-8)*healthRatio,18);
     g.strokeStyle=barColor;g.shadowColor=barColor;g.shadowBlur=10;g.lineWidth=2;g.strokeRect(barX,barY,barWidth,28);
     g.shadowBlur=0;g.fillStyle='#fff';g.font='15px "Russo One",sans-serif';g.textAlign='center';
-    g.fillText(`СУПЕРБОСС  ${Math.ceil(Math.max(0,activeBoss.hp))} / ${activeBoss.max} HP`,VW/2,barY+19);g.restore();
+    const difficulty=SUPERBOSS_DIFFICULTIES[activeBoss.difficulty]||SUPERBOSS_DIFFICULTIES.easy;
+    g.fillText(`СУПЕРБОСС • ${difficulty.label}  ${Math.ceil(Math.max(0,activeBoss.hp))} / ${activeBoss.max} HP`,VW/2,barY+19);g.restore();
   }
   if(activeBoss){
     const stateLabel=activeBoss.superBoss?(activeBoss.vulnerable?`ВИЗОР ТРЕСНУЛ — СТРЕЛЯЙ! ${Math.max(0,activeBoss.vulnerabilityTimer).toFixed(1)}с`:activeBoss.attackState==='slam'?'НЕОНОВЫЙ ВЗРЫВ! УХОДИ ИЗ КРУГА':`ЩИТ АКТИВЕН • ОКНО ЧЕРЕЗ ${Math.ceil(activeBoss.shieldCycle)}с`):activeBoss.attackState==='slam'?'НЕОНОВЫЙ ВЗРЫВ! УХОДИ ИЗ КРУГА':'БОСС ГОТОВИТ НЕОНОВЫЙ ВЗРЫВ';
@@ -911,7 +941,7 @@ addEventListener('keydown',e=>{
   const k=codes[e.code];
   if(k){keys[k]=true;e.preventDefault()}
   if(['KeyE','ShiftLeft','ShiftRight'].includes(e.code)){if(!e.repeat)activateDash();e.preventDefault()}
-  if(e.code==='Enter'&&!run){e.preventDefault();if(!$('continue-level').hidden)beginLevel();else if(!$('level-select').hidden)$('level-select').querySelector('button').click();else start()}
+  if(e.code==='Enter'&&!run){e.preventDefault();if(!$('continue-level').hidden)beginLevel();else if(!$('level-select').hidden)$('level-select').querySelector('button').click();else if(!$('boss-difficulty-menu').hidden)$('boss-difficulty-easy').click();else start()}
 });
 addEventListener('keyup',e=>{const k=codes[e.code];if(k){keys[k]=false;e.preventDefault()}});
 cv.addEventListener('pointerdown',e=>{
@@ -950,7 +980,15 @@ document.addEventListener('touchend',e=>{
   lastTouchEnd=now;
 },{passive:false});
 $('go').onclick=()=>start('survival');
-$('boss-mode').onclick=()=>start('superboss');
+$('boss-mode').onclick=showBossDifficultyMenu;
+$('boss-difficulty-back').onclick=()=>{
+  $('head').textContent='Выбери режим';
+  $('text').textContent='Выбери режим игры или продолжи сюжетную кампанию.';
+  showModeButtons();$('menu').hidden=false;
+};
+document.querySelectorAll('[data-boss-difficulty]').forEach(button=>{
+  button.onclick=()=>start('superboss',button.dataset.bossDifficulty);
+});
 $('levels-mode').onclick=()=>start('levels');
 $('character-continue').onclick=()=>{
   $('head').textContent='Выбери режим';
