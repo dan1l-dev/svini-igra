@@ -33,13 +33,11 @@ button{font:inherit;background:#d8232a;color:#fff;border:0;border-radius:10px;pa
   #pad>div{display:flex;gap:10px;pointer-events:auto}
   #pad button{width:clamp(68px,12vmin,88px);height:clamp(68px,12vmin,88px);padding:0;margin:0;border:2px solid #ffffff99;border-radius:18px;background:#351d20bb;font-size:clamp(24px,5vmin,34px);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
   #rotate{position:fixed;z-index:30;inset:0;display:none;align-items:center;justify-content:center;padding:24px;background:#160d0bf2;color:#fff;text-align:center;font-size:clamp(20px,6vw,30px);line-height:1.5}
-  #rotate span{display:block;font-size:.65em;color:#e8caca}
+  #rotate .rotate-icon{margin-bottom:18px;font-size:clamp(54px,16vw,84px);line-height:1}
+  #rotate strong{display:block}
+  #rotate span{display:block;margin-top:8px;font-size:.65em;color:#e8caca}
 }
 @media (pointer:coarse) and (orientation:portrait){#rotate{display:flex}}
-@media (pointer:coarse) and (orientation:portrait){
-  #rotate{z-index:5;inset:8px 8px auto;padding:8px 12px;border-radius:12px;background:#160d0bcc;font-size:13px;line-height:1.2;pointer-events:none}
-  #rotate span{display:none}
-}
 </style>
 </head>
 <body>
@@ -51,7 +49,7 @@ button{font:inherit;background:#d8232a;color:#fff;border:0;border-radius:10px;pa
 <p id="text">Продержись как можно дольше!<br>A / D — бежать, W или пробел — прыгать, E / Shift — рывок<br>Стрельба по ближайшей свинье — автоматически<br>Ботинки ускоряют, магнит притягивает бонусы<br>Комбо из 5 убийств лечит на 10 HP</p>
 <button id="go">Играть</button>
 </div></div>
-<div id="rotate"><div>Поверни телефон горизонтально<span>Так игровое поле и кнопки будут удобнее</span></div></div>
+<div id="rotate"><div><div class="rotate-icon" aria-hidden="true">⟳</div><strong>Переверни телефон</strong><span>Поверни экран в альбомную ориентацию для удобной игры</span></div></div>
 <script>
 const $=id=>document.getElementById(id),cv=$('c'),g=cv.getContext('2d'),pcDash=$('pc-dash');
 const T=32,W=48,H=17,VW=960,G=1800;
@@ -110,11 +108,11 @@ function fire(e,a,enemy){
   }
 }
 function addPig(boss){
-  const w=boss?68:34,h=boss?52:26,lv=level(),hp=boss?20+lv*5:2+lv;
+  const w=boss?68:34,h=boss?52:26,lv=level(),black=!boss&&Math.random()<.18,hp=boss?20+lv*5:(2+lv)*(black?3:1);
   let x;
   do x=T*2+Math.random()*T*(W-7);
   while(tile(x,14.5*T)!==1||tile(x+w,14.5*T)!==1||Math.abs(x-p.x)<300);
-  pigs.push({x,y:-h-4,w,h,boss,hp,max:hp,dmg:8+lv+pigPowerLevel*2+(boss?4:0),fireRate:Math.max(.35,Math.pow(.82,pigPowerLevel)),vx:0,vy:0,cd:1+Math.random(),speed:boss?60:70+Math.random()*50+Math.min(time/3,50),dir:1,aim:0});
+  pigs.push({x,y:-h-4,w,h,boss,black,hp,max:hp,dmg:8+lv+pigPowerLevel*2+(boss?4:0),fireRate:Math.max(.35,Math.pow(.82,pigPowerLevel)),vx:0,vy:0,cd:1+Math.random(),speed:boss?60:70+Math.random()*50+Math.min(time/3,50),dir:1,aim:0});
 }
 function addPickup(type){
   const viewLeft=Math.max(0,Math.min(W*T-VW,p.x+11-VW/2)),candidates=[],margin=32;
@@ -226,7 +224,8 @@ function update(dt){
     move(q,dt);
     q.aim=Math.atan2(p.y+22-gy(q),dx);
     if((q.cd-=dt)<=0&&Math.hypot(dx,dy)<480){
-      for(const o of q.boss?(enraged?[-.32,-.16,0,.16,.32]:[-.2,0,.2]):[0])fire(q,q.aim+o+(Math.random()-.5)*.22,q.dmg);
+      const spreads=q.boss?(enraged?[-.32,-.16,0,.16,.32]:[-.2,0,.2]):q.black?[-.1,.1]:[0];
+      for(const o of spreads)fire(q,q.aim+o+(Math.random()-.5)*.22,q.dmg);
       q.cd=(enraged ? .9+Math.random()*.4 : 1.4+Math.random()*1.6)*q.fireRate;
     }
     if(lava(q)){
@@ -246,7 +245,7 @@ function update(dt){
     }
   }
   shots=shots.filter(s=>s.life>0);
-  pigs=pigs.filter(q=>{if(q.hp>0)return true;burst(q.x+q.w/2,q.y+q.h/2,q.burnt?'#fa0':'#f28ba0',q.boss?60:16);return false});
+  pigs=pigs.filter(q=>{if(q.hp>0)return true;burst(q.x+q.w/2,q.y+q.h/2,q.burnt?'#fa0':q.black?'#8b59b4':'#f28ba0',q.boss?60:16);return false});
   for(const b of bits){b.x+=b.vx*dt;b.y+=b.vy*dt;b.vy+=900*dt;b.t-=dt}
   bits=bits.filter(b=>b.t>0);
   cam=Math.max(0,Math.min(W*T-VW,p.x+11-VW/2));
@@ -302,13 +301,15 @@ function bottle(){
 function pig(q){
   const x=17,y=0,d=q.dir,step=q.vx?Math.sin(time*16+q.speed)*4:0;
   const enraged=q.boss&&q.hp<=q.max/2;
+  const legs=q.black?'#292431':'#c95c78',body=q.black?'#14131b':enraged?'#e34d3d':q.boss?'#9b2f55':'#f28ba0';
+  const head=q.black?'#211d2b':enraged?'#ff7651':q.boss?'#b8436a':'#ff9db2';
   g.save();g.translate(q.x,q.y);g.scale(q.w/34,q.h/26);
-  rect('#c95c78',x-12+step,y+20,6,6);rect('#c95c78',x+6-step,y+20,6,6);
-  oval(enraged?'#e34d3d':q.boss?'#9b2f55':'#f28ba0',x,y+14,17,11);
-  oval(enraged?'#ff7651':q.boss?'#b8436a':'#ff9db2',x+d*9,y+9,11,10);
-  g.fillStyle='#c95c78';g.beginPath();g.moveTo(x+d*2,y+2);g.lineTo(x+d*4,y-7);g.lineTo(x+d*11,y);g.fill();
-  oval('#d96b85',x+d*19,y+11,5,4);
-  rect('#000',x+d*12-1,y+4,3,4);rect('#733',x+d*19-3,y+10,2,3);rect('#733',x+d*19+1,y+10,2,3);
+  rect(legs,x-12+step,y+20,6,6);rect(legs,x+6-step,y+20,6,6);
+  oval(body,x,y+14,17,11);
+  oval(head,x+d*9,y+9,11,10);
+  g.fillStyle=legs;g.beginPath();g.moveTo(x+d*2,y+2);g.lineTo(x+d*4,y-7);g.lineTo(x+d*11,y);g.fill();
+  oval(q.black?'#70405d':'#d96b85',x+d*19,y+11,5,4);
+  rect(q.black?'#ff526f':'#000',x+d*12-1,y+4,3,4);rect('#733',x+d*19-3,y+10,2,3);rect('#733',x+d*19+1,y+10,2,3);
   if(q.boss){const c=x+d*9;g.fillStyle='#ffd23f';g.beginPath();g.moveTo(c-8,1);for(const [a,b] of [[-8,-10],[-4,-4],[0,-11],[4,-4],[8,-10],[8,1]])g.lineTo(c+a,b);g.fill()}
   gun(x,15.6,q.aim);
   g.restore();
@@ -417,8 +418,9 @@ cv.addEventListener('pointerdown',e=>{
   if(x<cheatButton.x||x>cheatButton.x+cheatButton.w||y<cheatButton.y||y>cheatButton.y+cheatButton.h)return;
   e.preventDefault();
   const password=prompt('Введите пароль от читкода');
-  if(password==='admingun'){oneShotActive=true;cheatUsed=true}
-  else if(password==='adminarmor'){adminArmorActive=true;cheatUsed=true}
+  const code=password===null?null:password.trim().toLowerCase();
+  if(code==='admingun'){oneShotActive=true;cheatUsed=true}
+  else if(code==='adminarmor'){adminArmorActive=true;cheatUsed=true}
   else if(password!==null)alert('Неверный пароль');
 });
 const releaseKeys=()=>{for(const k in keys)keys[k]=false};
