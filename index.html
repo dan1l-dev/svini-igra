@@ -30,8 +30,9 @@ button{font:inherit;background:#d8232a;color:#fff;border:0;border-radius:10px;pa
 #character-picker strong{font-size:13px}
 #character-picker small{display:block;margin-top:5px;font:11px system-ui,sans-serif;opacity:.75}
 #character-select{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:6px}
-#character-select button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;padding:6px 2px;background:#58413d;border:2px solid transparent;font-size:clamp(9px,2.3vw,12px);line-height:1.15}
-#character-select button[aria-pressed="true"]{background:#225c48;border-color:#ffd23f}
+#weapon-skin-select{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:6px}
+#character-select button,#weapon-skin-select button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;padding:6px 2px;background:#58413d;border:2px solid transparent;font-size:clamp(9px,2.3vw,12px);line-height:1.15}
+#character-select button[aria-pressed="true"],#weapon-skin-select button[aria-pressed="true"]{background:#225c48;border-color:#ffd23f}
 .character-icon{font-size:clamp(20px,5vw,26px);line-height:1}
 #level-select{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
 #level-select button{padding:10px 8px;font-size:clamp(12px,2.4vw,16px)}
@@ -61,11 +62,14 @@ button{font:inherit;background:#d8232a;color:#fff;border:0;border-radius:10px;pa
 <button id="pc-dash" type="button" aria-label="Рывок">⚡ РЫВОК (E/Shift)</button>
 <div id="menu"><div id="card">
 <h1 id="head">Выбери персонажа</h1>
-<p id="text">Сначала выбери героя, затем выбери режим игры.</p>
+<p id="text">Выбери персонажа и скин оружия, затем выбери режим игры.</p>
 <div id="character-picker" role="group" aria-label="Выбор персонажа">
 <strong>Выбери персонажа</strong>
 <div id="character-select"></div>
 <small>У всех одинаковые характеристики</small>
+<strong>Выбери скин оружия</strong>
+<div id="weapon-skin-select" role="group" aria-label="Выбор скина оружия"></div>
+<small>Скины меняют только внешний вид</small>
 <button id="character-continue" type="button">Продолжить</button>
 </div>
 <div id="mode-menu" hidden>
@@ -91,12 +95,18 @@ const CHARACTERS=[
   {id:'donut',name:'Пончик',icon:'🍩'},
   {id:'sushi',name:'Суши',icon:'🍣'}
 ];
+const WEAPON_SKINS=[
+  {id:'classic',name:'Классика',icon:'🔫'},
+  {id:'neon',name:'Неон',icon:'⚡'},
+  {id:'gold',name:'Золото',icon:'✨'}
+];
 let selectedCharacter='pizza';
+let selectedWeaponSkin='classic';
 const map=[...Array(H)].map(()=>Array(W).fill(0));
 const box=(x,y,w,h,v=1)=>{for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)map[j][i]=v};
 box(0,14,W,3);box(0,0,1,H);box(W-1,0,1,H);
 for(const [x,w] of [[9,3],[23,2],[26,2],[38,3]]){box(x,14,w,1,0);box(x,15,w,2,2)}
-for(const a of [[3,11,5,1],[14,11,7,1],[31,10,6,2],[42,11,3,1],[8,8,4,1],[22,8,7,1],[38,8,4,1],[15,5,5,1],[32,5,6,1]])box(...a);
+for(const a of [[3,11,5,1],[14,11,7,1],[31,10,6,1],[42,11,3,1],[8,8,4,1],[22,8,7,1],[38,8,4,1],[15,5,5,1],[32,5,6,1]])box(...a);
 
 const skyThemes=[['#40223a','#bd6d57'],['#211942','#895374'],['#101e3d','#39728a'],['#391a22','#ad4c33'],['#2a1228','#9c293f'],['#172b3b','#66825f'],['#2b2740','#b99a45'],['#15132d','#67505b'],['#330e1d','#d04035'],['#0b102b','#5f1a61']];
 let sky;
@@ -179,7 +189,7 @@ function fire(e,a,enemy,neon=false){
   const powered=!enemy&&weaponUntil>time,spreads=powered?[-.16,0,.16]:[0],speed=enemy?310:powered?850:750;
   for(const spread of spreads){
     const angle=a+spread;
-    shots.push({x:e.x+e.w/2+Math.cos(angle)*24,y:gy(e)+Math.sin(angle)*24,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,enemy,damage:enemy?enemy:oneShotActive?1e9:powered?2:1,neon:neon||!enemy&&oneShotActive,life:2.5});
+    shots.push({x:e.x+e.w/2+Math.cos(angle)*24,y:gy(e)+Math.sin(angle)*24,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,enemy,damage:enemy?enemy:oneShotActive?1e9:powered?2:1,neon:neon||!enemy&&oneShotActive,admin:!enemy&&oneShotActive,life:2.5});
   }
 }
 function addPig(boss){
@@ -216,7 +226,7 @@ function addSuperBoss(){
   addPig(true);
   const boss=pigs[pigs.length-1],campaign=gameMode==='levels';
   boss.superBoss=true;boss.drawW=campaign?96:84;boss.drawH=campaign?72:64;
-  boss.hp=boss.max=campaign?78:56;boss.dmg=campaign?16:12;boss.speed=campaign?94:78;boss.cd=1.1;
+  boss.hp=boss.max=campaign?39:28;boss.dmg=campaign?16:12;boss.speed=campaign?94:78;boss.cd=1.1;
   boss.y=-boss.h-4;boss.vulnerable=false;boss.attackState='warning';
   boss.attackTimer=campaign?2.3:2.5;targetBossAttack(boss);boss.slamHit=false;
 }
@@ -227,7 +237,7 @@ function showModeButtons(){
 }
 function showCharacterPicker(){
   $('head').textContent='Выбери персонажа';
-  $('text').textContent='Сначала выбери героя, затем выбери режим игры.';
+  $('text').textContent='Выбери персонажа и скин оружия, затем выбери режим игры.';
   $('character-picker').hidden=false;$('mode-menu').hidden=true;
   $('continue-level').hidden=true;$('select-levels').hidden=true;$('level-select').hidden=true;$('level-back').hidden=true;
   $('menu').hidden=false;
@@ -559,6 +569,7 @@ const oval=(c,x,y,a,b)=>{g.fillStyle=c;g.beginPath();g.ellipse(x,y,a,b,0,0,7);g.
 function gun(x,y,a,powered=false,cheat=false){
   g.save();g.translate(x,y);g.rotate(a);if(Math.cos(a)<0)g.scale(1,-1);
   if(cheat){
+    g.scale(1.8,1.8);
     const shell=g.createLinearGradient(0,-9,0,9);shell.addColorStop(0,'#a74cff');shell.addColorStop(.5,'#243b70');shell.addColorStop(1,'#111a35');
     g.shadowColor='#42fff0';g.shadowBlur=12;g.fillStyle=shell;g.beginPath();
     g.moveTo(2,-4);g.lineTo(8,-8);g.lineTo(25,-8);g.lineTo(31,-3);g.lineTo(41,-2);g.lineTo(41,2);g.lineTo(31,3);g.lineTo(27,8);g.lineTo(9,7);g.lineTo(5,3);g.lineTo(2,2);g.closePath();g.fill();
@@ -568,6 +579,20 @@ function gun(x,y,a,powered=false,cheat=false){
     g.shadowColor='#ff48ef';g.shadowBlur=12;g.fillStyle='#ff48ef';g.beginPath();g.ellipse(19,0,4,3,0,0,Math.PI*2);g.fill();
     g.shadowBlur=0;g.fillStyle='#e7ffff';g.beginPath();g.moveTo(16,-8);g.lineTo(20,-12);g.lineTo(23,-8);g.closePath();g.fill();
     g.fillStyle='#60fbff';g.fillRect(34,-5,2,2);g.fillRect(38,-5,2,2);
+  }else if(selectedWeaponSkin==='neon'){
+    g.shadowColor='#36f4ff';g.shadowBlur=powered?15:7;
+    g.fillStyle=powered?'#9b4dff':'#245078';g.beginPath();
+    g.moveTo(3,-4);g.lineTo(9,-8);g.lineTo(21,-7);g.lineTo(26,-3);g.lineTo(31,-2);g.lineTo(31,2);
+    g.lineTo(25,3);g.lineTo(21,7);g.lineTo(9,6);g.lineTo(4,2);g.closePath();g.fill();
+    g.shadowBlur=0;rect('#17243c',9,4,7,9);rect('#40f7ff',24,-2,9,3);
+    rect(powered?'#fff16a':'#ff4cdd',12,-2,8,3);rect('#bdffff',7,-4,4,2);
+  }else if(selectedWeaponSkin==='gold'){
+    g.fillStyle=powered?'#ffe76b':'#c88924';g.beginPath();
+    g.moveTo(3,-3);g.lineTo(8,-7);g.lineTo(23,-7);g.lineTo(27,-4);g.lineTo(31,-3);
+    g.lineTo(31,2);g.lineTo(25,3);g.lineTo(22,6);g.lineTo(8,5);g.lineTo(4,2);g.closePath();g.fill();
+    g.strokeStyle='#fff0a0';g.lineWidth=1;g.stroke();
+    rect('#70421d',8,3,7,9);rect('#f8df8b',10,-4,10,2);rect('#8d531e',23,-2,8,4);
+    if(powered){rect('#fff8c2',25,-1,7,2);rect('#ff8c35',14,0,6,2)}
   }else{
     rect(powered?'#8a4dff':'#15151a',4,-4,22,7);rect('#15151a',6,0,6,10);rect(powered?'#ffe45c':'#aaa',20,-6,4,3);
     if(powered){rect('#ffe45c',23,-1,4,2);rect('#ffe45c',23,2,4,2)}
@@ -651,8 +676,45 @@ function pig(q){
   oval(body,x,y+14,17,11);
   oval(head,x+d*9,y+9,11,10);
   g.fillStyle=legs;g.beginPath();g.moveTo(x+d*2,y+2);g.lineTo(x+d*4,y-7);g.lineTo(x+d*11,y);g.fill();
-  oval(q.black?'#70405d':'#d96b85',x+d*19,y+11,5,4);
   rect(q.black?'#ff526f':'#000',x+d*12-1,y+4,3,4);rect('#733',x+d*19-3,y+10,2,3);rect('#733',x+d*19+1,y+10,2,3);
+  const glassesX=x+d*9;
+  if(q.boss){
+    const hue=(time*150)%360,helmetPath=()=>{
+      g.beginPath();g.moveTo(glassesX-13,y+8);g.lineTo(glassesX-12,y-2);
+      g.quadraticCurveTo(glassesX-10,y-9,glassesX-3,y-11);
+      g.quadraticCurveTo(glassesX+8,y-13,glassesX+13,y-4);
+      g.lineTo(glassesX+13,y+7);g.lineTo(glassesX+9,y+11);
+      g.lineTo(glassesX-9,y+11);g.closePath();
+    };
+    g.save();
+    if(q.superBoss){
+      const shell=g.createLinearGradient(glassesX-12,y-10,glassesX+12,y+10);
+      shell.addColorStop(0,`hsla(${hue},100%,62%,.6)`);shell.addColorStop(.5,`hsla(${(hue+120)%360},100%,58%,.48)`);shell.addColorStop(1,`hsla(${(hue+240)%360},100%,62%,.6)`);
+      g.globalAlpha=.72;g.fillStyle=shell;helmetPath();g.fill();
+      g.globalAlpha=.9;g.strokeStyle=`hsl(${(hue+70)%360},100%,72%)`;g.shadowColor=g.strokeStyle;g.shadowBlur=10;g.lineWidth=1.5;helmetPath();g.stroke();
+      const visor=g.createLinearGradient(glassesX-12,y+1,glassesX+12,y+1);
+      visor.addColorStop(0,`hsla(${hue},100%,70%,.8)`);visor.addColorStop(.5,`hsla(${(hue+150)%360},100%,75%,.92)`);visor.addColorStop(1,`hsla(${(hue+270)%360},100%,68%,.8)`);
+      g.globalAlpha=.96;g.shadowBlur=14;g.fillStyle=visor;g.beginPath();g.moveTo(glassesX-12,y+1);g.lineTo(glassesX+12,y+1);g.lineTo(glassesX+10,y+8);g.lineTo(glassesX-10,y+8);g.closePath();g.fill();
+      g.globalAlpha=.75;g.shadowBlur=0;g.strokeStyle='#eaffff';g.lineWidth=1;g.beginPath();g.moveTo(glassesX-8,y+2);g.lineTo(glassesX+7,y+2);g.stroke();
+    }else{
+      const shell=g.createLinearGradient(glassesX-12,y-8,glassesX+12,y+9);
+      shell.addColorStop(0,'#345275');shell.addColorStop(.5,'#18263f');shell.addColorStop(1,'#502957');
+      g.fillStyle=shell;helmetPath();g.fill();g.strokeStyle='#39eaff';g.lineWidth=1.5;helmetPath();g.stroke();
+      const visor=g.createLinearGradient(glassesX-10,y+2,glassesX+10,y+2);
+      visor.addColorStop(0,'#f143bc');visor.addColorStop(.5,'#42f2ff');visor.addColorStop(1,'#a16aff');
+      g.shadowColor='#36eaff';g.shadowBlur=7;g.fillStyle=visor;g.beginPath();g.moveTo(glassesX-10,y+2);g.lineTo(glassesX+10,y+2);g.lineTo(glassesX+9,y+7);g.lineTo(glassesX-9,y+7);g.closePath();g.fill();
+      g.shadowBlur=0;rect('#9bffff',glassesX-6,y+2,5,1);
+    }
+    g.restore();
+  }else{
+    const lensLeft=q.black?'#ff4bb8':'#38efff',lensRight=q.black?'#b66bff':'#55aaff';
+    g.save();g.shadowColor=lensLeft;g.shadowBlur=5;
+    rect('#101629',glassesX-8,y+1,16,8);
+    rect(lensLeft,glassesX-6,y+2,5,5);rect(lensRight,glassesX+1,y+2,5,5);
+    rect('#d9ffff',glassesX-5,y+2,2,1);rect('#e9d8ff',glassesX+2,y+2,2,1);
+    g.restore();
+  }
+  oval(q.black?'#70405d':'#d96b85',x+d*19,y+11,5,4);
   if(q.boss){const c=x+d*9;g.fillStyle=q.superBoss?'#57f4ff':'#ffd23f';g.beginPath();g.moveTo(c-8,1);for(const [a,b] of [[-8,-10],[-4,-4],[0,-11],[4,-4],[8,-10],[8,1]])g.lineTo(c+a,b);g.fill()}
   gun(x,15.6,q.aim);
   g.restore();
@@ -707,8 +769,13 @@ function draw(){
   for(let j=0;j<H;j++)for(let i=0;i<W;i++){
     const v=map[j][i],x=i*T,y=j*T;
     if(v===1){
-      rect('#5c3d33',x,y,T,T);rect('#74503f',x+2,y+2,T-4,T-4);
-      if(j&&map[j-1][i]!==1)rect('#77c45a',x,y,T,6);
+      rect('#11182d',x,y,T,T);rect('#1b2944',x+2,y+2,T-4,T-4);rect('#263b59',x+5,y+8,T-10,T-13);
+      g.strokeStyle='#3e5b7a';g.lineWidth=1;g.strokeRect(x+4,y+4,T-8,T-8);
+      if((i+j)%3===0)rect('#53eaff',x+T-7,y+9,2,3);
+      if(j&&map[j-1][i]!==1){
+        g.save();g.shadowColor='#25eaff';g.shadowBlur=8;rect('#39eaff',x,y,T,4);g.restore();
+        rect('#f13eae',x,y+4,T,2);
+      }else rect('#3484a8',x,y,2,T);
     }else if(v===2){
       const top=map[j-1][i]!==2?7+Math.sin(t+i)*3:0;
       rect('#ff520f',x,y+top,T,T-top);
@@ -731,8 +798,8 @@ function draw(){
   pigs.forEach(pig);pickups.forEach(drawPickup);pizza();
   for(const s of shots){
     if(s.neon){
-      const a=Math.atan2(s.vy,s.vx),dx=Math.cos(a)*25,dy=Math.sin(a)*25;
-      g.save();g.lineWidth=6;g.lineCap='round';g.shadowColor='#ff43ed';g.shadowBlur=16;
+      const a=Math.atan2(s.vy,s.vx),size=s.admin?2:1,dx=Math.cos(a)*25*size,dy=Math.sin(a)*25*size;
+      g.save();g.lineWidth=6*size;g.lineCap='round';g.shadowColor='#ff43ed';g.shadowBlur=16;
       const beam=g.createLinearGradient(s.x-dx,s.y-dy,s.x+dx,s.y+dy);beam.addColorStop(0,'#ff43ed');beam.addColorStop(.5,'#fff');beam.addColorStop(1,'#43fff2');
       g.strokeStyle=beam;g.beginPath();g.moveTo(s.x-dx,s.y-dy);g.lineTo(s.x+dx,s.y+dy);g.stroke();g.restore();
     }else oval(s.enemy?'#ff3b3b':'#ffe14a',s.x,s.y,4,4);
@@ -853,15 +920,38 @@ for(const character of CHARACTERS){
   });
   characterButtons.push(button);$('character-select').append(button);
 }
+const weaponSkinButtons=[];
+for(const skin of WEAPON_SKINS){
+  const button=document.createElement('button');
+  button.type='button';button.setAttribute('aria-pressed',String(skin.id===selectedWeaponSkin));
+  const icon=document.createElement('span');icon.className='character-icon';icon.textContent=skin.icon;
+  const name=document.createElement('span');name.textContent=skin.name;
+  button.append(icon,name);
+  button.addEventListener('click',()=>{
+    selectedWeaponSkin=skin.id;
+    for(let i=0;i<weaponSkinButtons.length;i++)weaponSkinButtons[i].setAttribute('aria-pressed',String(WEAPON_SKINS[i].id===selectedWeaponSkin));
+  });
+  weaponSkinButtons.push(button);$('weapon-skin-select').append(button);
+}
 
-let last=0;
+const TARGET_FPS=120,FRAME_STEP=1/TARGET_FPS,FRAME_INTERVAL=1000/TARGET_FPS;
+let last=0,simulationAccumulator=0,renderAccumulator=0;
 function loop(now){
-  const dt=Math.min((now-last)/1000,1/30);last=now;
-  if(run)update(dt);
-  draw();
+  if(!last)last=now;
+  const elapsed=Math.min((now-last)/1000,.1);last=now;
+  simulationAccumulator+=elapsed;
+  renderAccumulator+=elapsed*1000;
+  while(simulationAccumulator>=FRAME_STEP){
+    if(run)update(FRAME_STEP);
+    simulationAccumulator-=FRAME_STEP;
+  }
+  if(renderAccumulator>=FRAME_INTERVAL){
+    renderAccumulator%=FRAME_INTERVAL;
+    draw();
+  }
   requestAnimationFrame(loop);
 }
-reset();requestAnimationFrame(loop);
+reset();draw();requestAnimationFrame(loop);
 </script>
 </body>
 </html>
