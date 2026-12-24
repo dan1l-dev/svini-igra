@@ -241,9 +241,9 @@ button{font:inherit;background:#d8232a;color:#fff;border:0;border-radius:10px;pa
 </div>
 <p>Первое окно уязвимости наступает через 15 секунд, затем повторяется каждые 15 секунд.<strong class="difficulty-prompt">👇 Нажми на кнопку, чтобы начать бой</strong></p>
 <div class="boss-difficulty-grid">
-<button id="boss-difficulty-easy" data-boss-difficulty="easy" data-default-action aria-label="Начать бой на лёгкой сложности" type="button"><span>ЛЁГКИЙ</span><small>28 HP · уязвимость 1,2 с · взрыв 40–50 урона</small><span class="difficulty-action">▶ НАЧАТЬ БОЙ</span></button>
-<button id="boss-difficulty-hard" data-boss-difficulty="hard" aria-label="Начать бой на сложной сложности" type="button"><span>СЛОЖНЫЙ</span><small>42 HP · скорость и урон пуль ×1,5 · окно 0,8 с · взрыв убивает сразу</small><span class="difficulty-action">▶ НАЧАТЬ БОЙ</span></button>
-<button id="boss-difficulty-impossible" data-boss-difficulty="impossible" aria-label="Начать бой на невозможной сложности" type="button"><span>НЕВОЗМОЖНЫЙ</span><small>70 HP · окно 0,8 с · скорость и частота взрывов ×2 · урон пуль ×2 · взрыв убивает сразу</small><span class="difficulty-action">▶ НАЧАТЬ БОЙ</span></button>
+<button id="boss-difficulty-easy" data-boss-difficulty="easy" data-default-action aria-label="Начать бой на лёгкой сложности" type="button"><span>ЛЁГКИЙ</span><small>25 HP · уязвимость 1,2 с · взрыв 40–50 урона</small><span class="difficulty-action">▶ НАЧАТЬ БОЙ</span></button>
+<button id="boss-difficulty-hard" data-boss-difficulty="hard" aria-label="Начать бой на сложной сложности" type="button"><span>СЛОЖНЫЙ</span><small>35 HP · скорость и урон пуль ×1,5 · окно 0,8 с · взрыв убивает сразу</small><span class="difficulty-action">▶ НАЧАТЬ БОЙ</span></button>
+<button id="boss-difficulty-impossible" data-boss-difficulty="impossible" aria-label="Начать бой на невозможной сложности" type="button"><span>НЕВОЗМОЖНЫЙ</span><small>40 HP · окно 0,8 с · скорость и частота взрывов ×2 · урон пуль ×2 · взрыв убивает сразу</small><span class="difficulty-action">▶ НАЧАТЬ БОЙ</span></button>
 </div>
 <div class="briefing-actions"><button class="briefing-back" type="button">Назад к режимам</button></div>
 </section>
@@ -311,9 +311,9 @@ const SUPERBOSS_CYCLE=15,SUPERBOSS_WINDOW=1.2,SUPERBOSS_REPAIR=.65;
 const SUPERBOSS_PLAYER_DAMAGE=1.15;
 const superBossShotInterval=phase=>(phase===1?1.15:phase===2?.9:.72)*1.5;
 const SUPERBOSS_DIFFICULTIES={
-  easy:{label:'ЛЁГКИЙ',hp:28,speed:78,bulletDamage:12,window:1.2,explosionFrequency:1,oneShotBlast:false},
-  hard:{label:'СЛОЖНЫЙ',hp:42,speed:117,bulletDamage:18,window:.8,explosionFrequency:1,oneShotBlast:true},
-  impossible:{label:'НЕВОЗМОЖНЫЙ',hp:70,speed:234,bulletDamage:36,window:.8,explosionFrequency:2,oneShotBlast:true}
+  easy:{label:'ЛЁГКИЙ',hp:25,speed:78,bulletDamage:12,window:1.2,explosionFrequency:1,oneShotBlast:false},
+  hard:{label:'СЛОЖНЫЙ',hp:35,speed:117,bulletDamage:18,window:.8,explosionFrequency:1,oneShotBlast:true},
+  impossible:{label:'НЕВОЗМОЖНЫЙ',hp:40,speed:234,bulletDamage:36,window:.8,explosionFrequency:2,oneShotBlast:true}
 };
 const survivalRamp=()=>Math.max(0,Math.min(1,(time-SURVIVAL_EASY_TIME)/(SURVIVAL_PEAK_TIME-SURVIVAL_EASY_TIME)));
 const survivalPigLimit=()=>2+Math.floor(survivalRamp()*12);
