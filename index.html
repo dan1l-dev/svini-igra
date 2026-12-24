@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Пицца против свиней</title>
+<title>Пепе шнейне ватафа</title>
 <meta name="claude:search" content="2D-платформер-шутер на выживание: кусок пиццы с пушкой бегает, прыгает и отстреливается от вооружённых свиней и боссов. На арене есть лава, туннели, платформы, бонусы и несколько режимов игры.">
 <link href="https://fonts.googleapis.com/css2?family=Russo+One&display=swap" rel="stylesheet">
 <style>
@@ -275,6 +275,7 @@ button{font:inherit;background:#d8232a;color:#fff;border:0;border-radius:10px;pa
 <button id="level-back" hidden>Назад к режимам</button>
 </div></div>
 <div id="rotate"><div><div class="rotate-icon" aria-hidden="true">⟳</div><strong>Переверни телефон</strong><span>Поверни экран в альбомную ориентацию для удобной игры</span></div></div>
+<audio id="boss-music" src="boss-theme.mp3" type="audio/mpeg" preload="auto" loop></audio>
 <script>
 const $=id=>document.getElementById(id),cv=$('c'),g=cv.getContext('2d'),pcDash=$('pc-dash');
 const T=32,W=48,H=17,VW=960,G=1800,BOSS_BLAST_RADIUS=180,REGULAR_BOSS_BLAST_RADIUS=107;
@@ -309,6 +310,70 @@ const keys={};
 const BOSS_EVERY=20,LEVEL_EVERY=10,SURVIVAL_EASY_TIME=20,SURVIVAL_PEAK_TIME=130,SURVIVAL_MAX_PIG_POWER=6;
 const SUPERBOSS_CYCLE=15,SUPERBOSS_WINDOW=1.2,SUPERBOSS_REPAIR=.65;
 const SUPERBOSS_PLAYER_DAMAGE=1.15;
+
+const bossMusic=$('boss-music');
+const audio={context:null,master:null,ambientTimer:null,step:0,walkTimer:0,enabled:true,theme:'arcade'};
+function audioInit(){
+  if(audio.context){if(audio.context.state==='suspended')audio.context.resume();return audio.context}
+  const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+  if(!AudioContextClass){audio.enabled=false;return null}
+  audio.context=new AudioContextClass();audio.master=audio.context.createGain();audio.master.gain.value=.46;
+  const compressor=audio.context.createDynamicsCompressor();compressor.threshold.value=-22;compressor.knee.value=18;compressor.ratio.value=7;compressor.attack.value=.003;compressor.release.value=.2;
+  audio.master.connect(compressor);compressor.connect(audio.context.destination);return audio.context;
+}
+function audioEnvelope(gain,peak,duration,now){gain.gain.setValueAtTime(.0001,now);gain.gain.linearRampToValueAtTime(peak,now+.008);gain.gain.exponentialRampToValueAtTime(.0001,now+duration)}
+function audioTone(frequency,duration,type='sine',volume=.04,endFrequency=frequency){
+  const context=audioInit();if(!context||!audio.enabled)return;
+  const oscillator=context.createOscillator(),gain=context.createGain();oscillator.type=type;oscillator.frequency.setValueAtTime(frequency,context.currentTime);oscillator.frequency.exponentialRampToValueAtTime(Math.max(20,endFrequency),context.currentTime+duration);audioEnvelope(gain,volume,duration,context.currentTime);oscillator.connect(gain);gain.connect(audio.master);oscillator.start();oscillator.stop(context.currentTime+duration+.03)
+}
+function audioNoise(duration,volume=.04,frequency=1600){
+  const context=audioInit();if(!context||!audio.enabled)return;
+  const length=Math.floor(context.sampleRate*duration),buffer=context.createBuffer(1,length,context.sampleRate),data=buffer.getChannelData(0);
+  for(let i=0;i<length;i++)data[i]=(Math.random()*2-1)*(1-i/length);
+  const source=context.createBufferSource(),filter=context.createBiquadFilter(),gain=context.createGain();source.buffer=buffer;filter.type='bandpass';filter.frequency.value=frequency;filter.Q.value=.8;audioEnvelope(gain,volume,duration,context.currentTime);source.connect(filter);filter.connect(gain);gain.connect(audio.master);source.start()
+}
+function audioSfx(name){
+  if(name==='start'){audioTone(220,.12,'sine',.045,440);audioTone(330,.18,'triangle',.03,660);audioTone(660,.24,'triangle',.02,990);return}
+  if(name==='dash'){audioNoise(.16,.028,3200);audioTone(90,.18,'triangle',.025,650);return}
+  if(name==='pickup'){audioTone(440,.12,'triangle',.06,660);audioTone(660,.16,'triangle',.045,880);audioTone(880,.2,'sine',.025,1100);return}
+  if(name==='bossKill'){audioTone(180,.7,'sawtooth',.06,45);audioNoise(.45,.04,500);audioTone(360,.55,'triangle',.035,72);return}
+  if(name==='gameover'){audioTone(180,.8,'sawtooth',.06,45);audioTone(65,.9,'triangle',.035,35);return}
+  if(name==='adminGun'){audioNoise(.28,.075,4200);audioTone(48,.45,'sawtooth',.06,26);audioTone(720,.3,'square',.035,180);audioTone(1400,.2,'triangle',.025,520);return}
+  if(name==='bossShot'){audioNoise(.067,.035,900);audioTone(180,.067,'square',.03,55);return}
+  if(name==='superShot'){audioNoise(1,.045,1500);audioTone(95,1,'sawtooth',.035,880);audioTone(720,1,'triangle',.018,130);return}
+  if(name==='neonBomb'){audioTone(85,2,'sawtooth',.045,42);audioTone(260,2,'triangle',.025,45);audioNoise(2,.025,500);return}
+  if(name==='superBomb'){audioTone(38,3,'sawtooth',.075,1500);audioTone(880,3,'square',.03,42);audioTone(1460,2.4,'triangle',.025,120);audioNoise(3,.065,2100);return}
+  if(name==='helmetBreak'){audioNoise(.35,.05,4200);audioTone(920,.4,'square',.03,180);audioTone(1450,.22,'triangle',.025,300);return}
+  if(name==='foot'){audioNoise(.035,.006,180);return}
+  if(name==='jump'){audioTone(150,.09,'triangle',.012,290);return}
+}
+function audioAmbientStep(){
+  if(!run||!audio.enabled)return;
+  if(audio.theme!=='superboss')return;
+  const step=audio.step++;
+  const notes=[196,220,246.9,293.7,246.9,220,196,164.8],note=notes[step%notes.length];
+  audioTone(note,.34,'triangle',.022,note*1.01);
+  audioTone(note/2,.25,'sawtooth',.018,note/2*.98);
+  if(step%4===0)audioTone(49,.16,'sine',.04,32);
+  if(step%4===2)audioNoise(.05,.018,1200)
+}
+function audioStart(){
+  audioInit();
+  if(audio.theme==='superboss'){
+    bossMusic.volume=.58;
+    bossMusic.currentTime=0;
+    bossMusic.play().catch(error=>console.warn('Boss music needs a user gesture.',error));
+  }
+}
+function audioStop(){
+  if(audio.ambientTimer){clearInterval(audio.ambientTimer);audio.ambientTimer=null}
+  bossMusic.pause();
+  bossMusic.currentTime=0;
+}
+function audioSetTheme(theme){
+  audio.theme=theme;
+  if(theme!=='superboss')audioStop();
+}
 const superBossShotInterval=phase=>(phase===1?1.15:phase===2?.9:.72)*1.5;
 const SUPERBOSS_DIFFICULTIES={
   easy:{label:'ЛЁГКИЙ',hp:25,speed:78,bulletDamage:12,window:1.2,explosionFrequency:1,oneShotBlast:false},
@@ -379,6 +444,7 @@ function damage(d,lavaDamage=false){
 }
 function registerKill(boss){
   kills++;if(boss)bosses++;
+  if(boss)audioSfx('bossKill');
   if(gameMode==='levels')campaignKills++;
   combo++;comboTimer=3;
   if(combo%5===0){p.hp=Math.min(100,p.hp+10);burst(p.x+11,p.y+22,'#7dff8a',18)}
@@ -387,6 +453,7 @@ function activateDash(){
   if(!run||dashCooldown>0)return;
   dashDir=keys.R&&!keys.L?1:keys.L&&!keys.R?-1:p.dir||1;
   dashTime=.2;dashCooldown=3;
+  audioSfx('dash');
 }
 function segmentHitsRect(x1,y1,x2,y2,left,top,right,bottom){
   let enter=0,exit=1;
@@ -404,6 +471,8 @@ function playerShotHitChance(distance){
 }
 function fire(e,a,enemy,neon=false){
   const admin=!enemy&&oneShotActive;
+  if(admin)audioSfx('adminGun');
+  else if(enemy)audioSfx(e.superBoss?(neon?'superBomb':'superShot'):(e.boss?(neon?'neonBomb':'bossShot'):''));
   const powered=!enemy&&weaponUntil>time&&!admin,spreads=powered?[-.16,0,.16]:[0],speed=enemy?310:powered?850:750;
   const volley=powered?{hits:new Map()}:null;
   const target=e.target;
@@ -449,6 +518,7 @@ function addPickup(type){
   if(pickupSpots.length>8)pickupSpots.shift();
 }
 function addSuperBoss(difficulty='easy'){
+  audioSetTheme('superboss');
   addPig(true);
   const boss=pigs[pigs.length-1],campaign=gameMode==='levels';
   const settings=SUPERBOSS_DIFFICULTIES[difficulty]||SUPERBOSS_DIFFICULTIES.easy;
@@ -564,6 +634,7 @@ function completeCampaignLevel(){
 }
 function reset(mode='survival',bossDifficulty='easy'){
   gameMode=mode;run=false;
+  audioSetTheme(mode==='superboss'?'superboss':'arcade');
   p={x:29*T,y:12*T,w:22,h:44,vx:0,vy:0,hp:100,cd:0,dir:1,aim:0,target:null};
   pigs=[];shots=[];bits=[];explosions=[];pickups=[];pickupSpots=[];time=kills=hurt=bosses=warn=powerWarn=0;spawn=mode==='survival'?4.5:1;nextBoss=mode==='survival'?SURVIVAL_EASY_TIME+BOSS_EVERY:BOSS_EVERY;nextHeart=mode==='superboss'?8:10;nextNuke=30;nextArmor=mode==='superboss'?15:20;nextWeapon=mode==='superboss'?18:25;nextBoots=mode==='superboss'?25:35;nextMagnet=45;nextPigPower=mode==='survival'?SURVIVAL_EASY_TIME+10:20;pigPowerLevel=0;campaignStage=campaignStartStage=campaignKills=0;campaignBossSpawned=false;armorUntil=weaponUntil=bootsUntil=magnetUntil=0;dashTime=dashCooldown=combo=comboTimer=0;dashDir=1;oneShotActive=adminArmorActive=cheatUsed=false;cam=p.x-VW/2;
   setSkyTheme();
@@ -571,11 +642,15 @@ function reset(mode='survival',bossDifficulty='easy'){
 }
 function start(mode='survival',bossDifficulty='easy'){
   reset(mode,bossDifficulty);
+  audioStart();
+  audioSfx('start');
   if(mode==='levels'){showLevelSelect();return}
   run=true;$('menu').hidden=true;$('go').blur();focus();
 }
 function end(won=false){
   run=false;
+  audioStop();
+  audioSfx(won?'bossKill':'gameover');
   const bossMode=gameMode==='superboss',levelsMode=gameMode==='levels';
   $('head').textContent=bossMode?(won?'СУПЕРБОСС ПОВЕРЖЕН!':'ПОРАЖЕНИЕ!'):levelsMode?'МИССИЯ ПРОВАЛЕНА':'тебя убили!';
   let result=bossMode?`${won?'Победа! Супербосс повержен.':'Супербосс оказался сильнее.'}<br>Время битвы: ${fmt(time)}`:levelsMode?`Кампания остановлена на уровне ${campaignStage+1}/10: ${CAMPAIGN[campaignStage].title}<br>Свиней побеждено: ${kills}`:`Ты продержался: ${fmt(time)}<br>Свиней убито: ${kills}<br>Из них боссов: ${bosses}`;
@@ -591,7 +666,7 @@ function end(won=false){
 }
 
 function superBossVolley(q,phase){
-  if(phase>=2)for(const dir of [-1,1])shots.push({x:q.x+q.w/2,y:420,vx:dir*360,vy:0,enemy:q.dmg,source:q,damage:q.dmg,life:2.5});
+  if(phase>=2){audioSfx('superShot');for(const dir of [-1,1])shots.push({x:q.x+q.w/2,y:420,vx:dir*360,vy:0,enemy:q.dmg,source:q,damage:q.dmg,life:2.5})}
   if(phase>=3){
     const aim=Math.atan2(p.y+22-gy(q),p.x+p.w/2-q.x-q.w/2);
     for(const spread of [-.3,0,.3])fire(q,aim+spread,50*q.bulletDamageScale,true);
@@ -614,6 +689,7 @@ function updateSuperBoss(q,dt,phase){
   if(q.shieldCycle<=0){
     q.exposedDir=q.dir;q.exposedAim=q.aim;
     q.vulnerable=true;q.vulnerabilityTimer=q.vulnerabilityDuration;q.visorBreak=0;q.attackState='exposed';
+    audioSfx('helmetBreak');
     q.cd=superBossShotInterval(phase);
     shots=shots.filter(s=>s.source!==q);
     burst(q.x+q.w/2,q.y+q.h/2,'#57f4ff',18);
@@ -623,6 +699,7 @@ function updateSuperBoss(q,dt,phase){
   q.attackTimer-=dt;
   if(q.attackState==='warning'&&q.attackTimer<=0){
     q.attackState='slam';q.attackTimer=q.slamDuration;q.slamHit=false;
+    audioSfx('superBomb');
     burst(q.attackTarget,q.attackTargetY,'#ff35ee',32);burst(q.attackTarget,q.attackTargetY,'#57f4ff',18);superBossVolley(q,phase);
   }else if(q.attackState==='slam'){
     const radius=38+(1-Math.max(0,q.attackTimer)/q.slamDuration)*(BOSS_BLAST_RADIUS-38);
@@ -640,6 +717,7 @@ function updateRegularBoss(q,dt,phase){
   q.attackTimer-=dt;
   if(q.attackState==='warning'&&q.attackTimer<=0){
     q.attackState='slam';q.attackTimer=.72;q.slamHit=false;
+    audioSfx('neonBomb');
     burst(q.attackTarget,q.attackTargetY,'#ff35ee',28);burst(q.attackTarget,q.attackTargetY,'#57f4ff',14);
   }else if(q.attackState==='slam'){
     const radius=38+(1-Math.max(0,q.attackTimer)/.72)*(REGULAR_BOSS_BLAST_RADIUS-38);
@@ -726,7 +804,9 @@ function update(dt){
   if(time>=nextMagnet){addPickup('magnet');nextMagnet+=45}
   p.vx=((keys.R?1:0)-(keys.L?1:0))*(bootsUntil>time?360:240);
   if(dashTime>0)p.vx=dashDir*720;
-  if(keys.J&&p.ground)p.vy=bootsUntil>time?-760:-660;
+  audio.walkTimer=Math.max(0,audio.walkTimer-dt);
+  if(keys.J&&p.ground){p.vy=bootsUntil>time?-760:-660;audioSfx('jump')}
+  if(p.ground&&Math.abs(p.vx)>20&&audio.walkTimer===0){audioSfx('foot');audio.walkTimer=.34}
   move(p,dt);
   if(lava(p)){p.y=Math.floor((p.y+p.h)/T)*T-p.h;p.vy=-720;damage(20,true);burst(p.x+11,p.y+p.h,'#fa0',14)}
 
@@ -751,6 +831,7 @@ function update(dt){
     }
     if(p.x<item.x+item.w&&p.x+p.w>item.x&&p.y<item.y+item.h&&p.y+p.h>item.y){
       item.life=0;
+      audioSfx('pickup');
       if(item.type==='heart')p.hp=Math.min(100,p.hp+30);
       else if(item.type==='nuke'){for(const q of pigs)if(!q.boss&&q.hp>0){q.hp=0;registerKill(false)}}
       else if(item.type==='armor')armorUntil=Math.max(armorUntil,time+10);
@@ -858,6 +939,7 @@ function update(dt){
           burst(s.x,s.y,'#f9a',6);
           const damage=s.damage*(gameMode==='superboss'&&q.superBoss?SUPERBOSS_PLAYER_DAMAGE:1);
           q.hp-=damage;
+          audioSfx('hit');
           if(q.hp<=0)registerKill(q.boss);
         }
       }
