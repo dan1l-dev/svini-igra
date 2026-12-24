@@ -223,7 +223,7 @@ button{font:inherit;background:#d8232a;color:#fff;border:0;border-radius:10px;pa
 <button id="character-back" type="button">Выбрать персонажа</button>
 <div id="records-panel" aria-label="Рекорды игры">
 <div class="record-column"><strong>РЕКОРД ВЫЖИВАНИЯ</strong><span id="survival-record-time">Лучшее время: нет</span></div>
-<div class="record-column"><strong>РЕКОРД СУПЕРБОССА</strong><span id="boss-record-level">Максимальный уровень: нет</span><span id="boss-record-time">Лучшее время: нет</span></div>
+<div class="record-column"><strong>РЕКОРД СУПЕРБОССА</strong><span id="boss-record-easy">ЛЁГКИЙ — нет</span><span id="boss-record-hard">СЛОЖНЫЙ — нет</span><span id="boss-record-impossible">НЕВОЗМОЖНЫЙ — нет</span></div>
 </div>
 <details id="game-rules">
 <summary>Правила игры</summary>
@@ -234,7 +234,7 @@ button{font:inherit;background:#d8232a;color:#fff;border:0;border-radius:10px;pa
 <p><b>Опасности:</b> чёрные свиньи: ×3 HP и двойные пули; лава наносит 20 урона, боссы и чёрные свиньи её переживают. Обычный босс: взрыв 25 урона — выйди из круга. Ядерка раз в 30 с (кроме битвы с супербоссом) убивает обычных свиней, но не боссов; исчезает через 3 с.</p>
 <p><b>Супербосс:</b> щит поглощает попадания. Через 15 с и затем каждые 15 с визор открывается на 1,2 с (лёгкая) или 0,8 с (сложная/невозможная). Босс замирает; автоприцел стреляет в него. Сложная: HP, скорость и урон пуль ×1,5; взрыв убивает сразу. Невозможная: HP ×3 от сложной, скорость/частота взрывов ×2, урон пуль ×2; взрыв убивает сразу.</p>
 <p><b>Уровни:</b> 20 испытаний; победа открывает следующий. На 6-м уровне капитан, на 19-м чёрный босс, на 20-м супербосс.</p>
-<p><b>Чит-коды:</b> <code>admingun</code> — ваншот с автонаведением и взрывом (1 выстрел в 1,5 с); <code>adminarmor</code> — бесконечная броня, кроме лавы; <code>admdanil</code> — разрешает записать рекорд супербосса даже после других читов. Без него обычные читы отключают рекорды и прогресс уровней.</p>
+<p><b>Чит-коды:</b> <code>admingun</code> — ваншот с автонаведением и взрывом (1 выстрел в 1,5 с); <code>adminarmor</code> — бесконечная броня, кроме лавы; <code>admdanil</code> — разрешает записать рекорд супербосса даже после других читов; <code>adminlwl</code> — временно показывает рекорды 9999 минут и 1 секунду. Повторный ввод возвращает настоящую статистику.</p>
 </div>
 </details>
 </div>
@@ -426,30 +426,37 @@ const CAMPAIGN=[
 ];
 const CAMPAIGN_PROGRESS_KEY='pizza-pig-campaign-unlocked';
 const BOSS_RECORD_KEY='pizza-pig-superboss-record';
+const BOSS_RECORDS_KEY='pizza-pig-superboss-records';
 const BOSS_DIFFICULTY_RANK={easy:1,hard:2,impossible:3};
-let currentBossDifficulty='easy',bossRecordOverride=false;
-function loadBossRecord(){
+let currentBossDifficulty='easy',bossRecordOverride=false,adminStatsActive=false;
+function loadBossRecords(){
+  const records={easy:null,hard:null,impossible:null};
   try{
-    const value=JSON.parse(localStorage.getItem(BOSS_RECORD_KEY)||'null');
-    if(!value||!BOSS_DIFFICULTY_RANK[value.difficulty]||!Number.isFinite(value.time))return null;
-    return value;
-  }catch(error){return null}
+    const saved=JSON.parse(localStorage.getItem(BOSS_RECORDS_KEY)||'null');
+    for(const difficulty of Object.keys(records))if(saved&&Number.isFinite(saved[difficulty]))records[difficulty]=saved[difficulty];
+    const legacy=JSON.parse(localStorage.getItem(BOSS_RECORD_KEY)||'null');
+    if(legacy&&BOSS_DIFFICULTY_RANK[legacy.difficulty]&&Number.isFinite(legacy.time)&&records[legacy.difficulty]===null)records[legacy.difficulty]=legacy.time;
+  }catch(error){}
+  return records;
 }
 function saveBossRecord(){
-  const old=loadBossRecord(),next={difficulty:currentBossDifficulty,time:time};
-  const oldRank=old?BOSS_DIFFICULTY_RANK[old.difficulty]:0,nextRank=BOSS_DIFFICULTY_RANK[next.difficulty];
-  if(old&&oldRank>nextRank)return false;
-  if(old&&oldRank===nextRank&&old.time<=next.time)return false;
-  try{localStorage.setItem(BOSS_RECORD_KEY,JSON.stringify(next));return true}catch(error){return false}
+  const records=loadBossRecords(),old=records[currentBossDifficulty];
+  if(old!==null&&old<=time)return false;
+  records[currentBossDifficulty]=time;
+  try{localStorage.setItem(BOSS_RECORDS_KEY,JSON.stringify(records));return true}catch(error){return false}
 }
 function refreshBossRecord(){
-  const record=loadBossRecord();
-  if(!record){$('boss-record-level').textContent='Максимальный уровень: нет';$('boss-record-time').textContent='Лучшее время: нет';return}
-  const difficulty=SUPERBOSS_DIFFICULTIES[record.difficulty]||SUPERBOSS_DIFFICULTIES.easy;
-  $('boss-record-level').textContent=`Максимальный уровень: ${difficulty.label}`;
-  $('boss-record-time').textContent=`Лучшее время: ${fmt(record.time)}`;
+  const records=loadBossRecords();
+  if(adminStatsActive){
+    for(const difficulty of Object.keys(records))$(`boss-record-${difficulty}`).textContent=`${SUPERBOSS_DIFFICULTIES[difficulty].label} — 0 мин 1 сек`;
+    return;
+  }
+  for(const difficulty of Object.keys(records))$(
+    `boss-record-${difficulty}`
+  ).textContent=records[difficulty]===null?`${SUPERBOSS_DIFFICULTIES[difficulty].label} — нет`:`${SUPERBOSS_DIFFICULTIES[difficulty].label} — ${fmt(records[difficulty])}`;
 }
 function refreshSurvivalRecord(){
+  if(adminStatsActive){$('survival-record-time').textContent='Лучшее время: 9999 мин';return}
   let best=0;
   try{best=Math.max(0,Number(localStorage.getItem('cola-best'))||0)}catch(error){best=0}
   $('survival-record-time').textContent=best?`Лучшее время: ${fmt(best)}`:'Лучшее время: нет';
@@ -1488,6 +1495,12 @@ cv.addEventListener('pointerdown',e=>{
   if(code==='admingun'){oneShotActive=true;cheatUsed=true}
   else if(code==='adminarmor'){adminArmorActive=true;cheatUsed=true}
   else if(code==='admdanil'){bossRecordOverride=true;alert('Запись рекорда супербосса разрешена')}
+  else if(code==='adminlwl'){
+    adminStatsActive=!adminStatsActive;
+    refreshBossRecord();
+    refreshSurvivalRecord();
+    alert(adminStatsActive?'Статистика включена: выживание 9999 минут, супербосс 1 секунда':'Настоящая статистика восстановлена');
+  }
   else if(password!==null)alert('Неверный пароль');
 });
 const releaseKeys=()=>{for(const k in keys)keys[k]=false};
