@@ -27,6 +27,11 @@ button{font:inherit;background:#d8232a;color:#fff;border:0;border-radius:10px;pa
 #levels-mode,#continue-level,#select-levels,#character-continue{background:#225c48;border:2px solid #74e6a5}
 #character-back{background:#58413d;border:2px solid #a68b7c}
 #mode-briefing{text-align:left}
+#records-panel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:12px;padding:11px 8px;border-top:4px solid #111;border-bottom:4px solid #111;color:#111;text-align:center;font:12px/1.45 system-ui,sans-serif}
+.record-column{min-width:0}
+.record-column+ .record-column{border-left:1px solid #ffd23f44}
+.record-column strong{display:block;margin-bottom:4px;color:#111;font:13px "Russo One",sans-serif}
+.record-column span{display:block;color:#111}
 .briefing-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:12px 0}
 .briefing-step{display:flex;min-height:142px;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px;border:1px solid #405677;border-radius:12px;background:#1a2033;color:#fff;text-align:center}
 .briefing-icon{font-size:36px;line-height:1.1}
@@ -96,7 +101,7 @@ button{font:inherit;background:#d8232a;color:#fff;border:0;border-radius:10px;pa
   #card{padding:10px 20px}
   #mode-menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
   #mode-menu>button{width:100%;margin:0;padding:8px;font-size:13px}
-  #mode-menu>#game-rules{grid-column:1/-1}
+  #mode-menu>#records-panel,#mode-menu>#game-rules{grid-column:1/-1}
   #game-rules{margin-top:4px}
   #game-rules .rules-content{display:block;column-count:2;column-gap:12px;padding:5px 8px}
   #game-rules p{break-inside:avoid;margin:2px 0}
@@ -126,7 +131,7 @@ button{font:inherit;background:#d8232a;color:#fff;border:0;border-radius:10px;pa
   #text{margin:5px 0;font-size:12px;line-height:1.2}
   #mode-menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
   #mode-menu>button{width:100%;margin:0;padding:7px 5px;font-size:12px}
-  #mode-menu>#game-rules{grid-column:1/-1}
+  #mode-menu>#records-panel,#mode-menu>#game-rules{grid-column:1/-1}
   #game-rules{margin-top:3px}
   #game-rules summary{padding:4px;font-size:12px}
   #game-rules .rules-content{gap:3px;padding:4px}
@@ -214,8 +219,12 @@ button{font:inherit;background:#d8232a;color:#fff;border:0;border-radius:10px;pa
 <div id="mode-menu" hidden>
 <button id="go">Выживание</button>
 <button id="boss-mode">Битва с супербоссом</button>
-<button id="levels-mode">Сюжет: 10 уровней</button>
+<button id="levels-mode">Уровни: 20</button>
 <button id="character-back" type="button">Выбрать персонажа</button>
+<div id="records-panel" aria-label="Рекорды игры">
+<div class="record-column"><strong>РЕКОРД ВЫЖИВАНИЯ</strong><span id="survival-record-time">Лучшее время: нет</span></div>
+<div class="record-column"><strong>РЕКОРД СУПЕРБОССА</strong><span id="boss-record-level">Максимальный уровень: нет</span><span id="boss-record-time">Лучшее время: нет</span></div>
+</div>
 <details id="game-rules">
 <summary>Правила игры</summary>
 <div class="rules-content">
@@ -224,8 +233,8 @@ button{font:inherit;background:#d8232a;color:#fff;border:0;border-radius:10px;pa
 <p><b>Выживание:</b> первые 20 с легко; сложность растёт до пика на 2:10 и дальше не увеличивается. Свиньи усиливаются каждые 20 с (до 6 раз); первый босс после 40 с, затем примерно каждые 20 с.</p>
 <p><b>Опасности:</b> чёрные свиньи: ×3 HP и двойные пули; лава наносит 20 урона, боссы и чёрные свиньи её переживают. Обычный босс: взрыв 25 урона — выйди из круга. Ядерка раз в 30 с (кроме битвы с супербоссом) убивает обычных свиней, но не боссов; исчезает через 3 с.</p>
 <p><b>Супербосс:</b> щит поглощает попадания. Через 15 с и затем каждые 15 с визор открывается на 1,2 с (лёгкая) или 0,8 с (сложная/невозможная). Босс замирает; автоприцел стреляет в него. Сложная: HP, скорость и урон пуль ×1,5; взрыв убивает сразу. Невозможная: HP ×3 от сложной, скорость/частота взрывов ×2, урон пуль ×2; взрыв убивает сразу.</p>
-<p><b>Сюжет:</b> 10 уровней; победа открывает следующий. На 5-м уровне капитан, на 9-м чёрный босс, на 10-м супербосс.</p>
-<p><b>Чит-коды:</b> <code>admingun</code> — ваншот с автонаведением и взрывом (1 выстрел в 1,5 с); <code>adminarmor</code> — бесконечная броня, кроме лавы. Читы отключают рекорды и прогресс уровней.</p>
+<p><b>Уровни:</b> 20 испытаний; победа открывает следующий. На 6-м уровне капитан, на 19-м чёрный босс, на 20-м супербосс.</p>
+<p><b>Чит-коды:</b> <code>admingun</code> — ваншот с автонаведением и взрывом (1 выстрел в 1,5 с); <code>adminarmor</code> — бесконечная броня, кроме лавы; <code>admdanil</code> — разрешает записать рекорд супербосса даже после других читов. Без него обычные читы отключают рекорды и прогресс уровней.</p>
 </div>
 </details>
 </div>
@@ -256,15 +265,15 @@ button{font:inherit;background:#d8232a;color:#fff;border:0;border-radius:10px;pa
 </div>
 <div class="briefing-actions"><button class="briefing-back" type="button">Назад к режимам</button></div>
 </section>
-<section id="briefing-story" class="briefing-panel" hidden>
+<section id="briefing-levels" class="briefing-panel" hidden>
 <div class="briefing-steps">
 <div class="briefing-step"><span class="briefing-icon" aria-hidden="true">📖</span><strong>ЧИТАЙ ЗАДАЧУ</strong><span>Перед каждым уровнем показано, что нужно сделать.</span></div>
 <div class="briefing-step"><span class="briefing-icon" aria-hidden="true">🎯</span><strong>ВЫПОЛНИ ЦЕЛЬ</strong><span>Победи нужное число свиней или одолей босса.</span></div>
-<div class="briefing-step"><span class="briefing-icon" aria-hidden="true">🔓</span><strong>ОТКРОЙ ГЛАВУ</strong><span>Победа открывает следующий уровень. Пройденные уровни можно запускать снова.</span></div>
+<div class="briefing-step"><span class="briefing-icon" aria-hidden="true">🔓</span><strong>ОТКРОЙ УРОВЕНЬ</strong><span>Победа открывает следующий уровень. Пройденные уровни можно запускать снова.</span></div>
 </div>
-<p>В кампании 10 уровней и история о спасении города. Выбери любой уже открытый уровень.</p>
+<p>В игре 20 уровней. Победа открывает следующий, а уже открытые уровни можно запускать снова.</p>
 <div class="briefing-actions">
-<button id="briefing-story-start" type="button" data-default-action>Выбрать уровень</button>
+<button id="briefing-levels-start" type="button" data-default-action>Выбрать уровень</button>
 <button class="briefing-back" type="button">Назад к режимам</button>
 </div>
 </section>
@@ -394,18 +403,57 @@ const survivalPigLimit=()=>2+Math.floor(survivalRamp()*12);
 const survivalSpawnInterval=()=>4.5-survivalRamp()*3.9;
 const survivalLevel=()=>Math.floor(survivalRamp()*Math.floor(SURVIVAL_PEAK_TIME/LEVEL_EVERY));
 const CAMPAIGN=[
-  {title:'Коробка без адреса',story:'Ты — кусок пиццы по имени Пеппер. Очнувшись в перевёрнутой коробке, ты видишь, как свиньи уносят последнюю партию сыра.',goal:5,objective:'Разгони 5 свиней и найди след похитителей.' ,outro:'На полу осталась карта: свиньи ведут сыр в старую кладовую.'},
-  {title:'Кладовая шёпотов',story:'В кладовой свиньи строят радиостанцию. Из помех доносится приказ: «Доставить всё в Хрустальную печь!»',goal:7,objective:'Победи 7 свиней, охраняющих передатчик.',outro:'В радиожурнале найден маршрут к подземному тоннелю.'},
-  {title:'Тоннель под городом',story:'Рельсы уходят под город. На стенах — свежие отметки копыт, а впереди слышен грохот конвейера.',goal:9,objective:'Пробейся через 9 охранников тоннеля.',outro:'Ты остановил вагон с сыром и добрался до заводских ворот.'},
-  {title:'Ворота коптильни',story:'Дверь завода заперта на эмблему капитана Ветчины. Его отряд уже заметил тебя.',goal:11,objective:'Одолей 11 свиней и заставь капитана выйти.',outro:'Капитан Ветчина сам явился защищать заводской ключ.'},
-  {title:'Капитан Ветчина',story:'Капитан хвастается, что Хрустальная печь скоро переплавит весь город в королевскую пиццу.',boss:'captain',objective:'Победи капитана Ветчину. Его свита будет мешать.' ,outro:'Ключ сломан, но в записке капитана указано: печь питается украденной энергией.'},
-  {title:'Конвейер спасения',story:'Ты отключаешь главный конвейер. Освобождённые повара указывают путь через сыроварню.',goal:13,objective:'Останови 13 свиней, пытающихся запустить линию снова.',outro:'В сыроварне готовят заряд для Хрустальной печи.'},
-  {title:'Сырное сердце',story:'Огромные котлы питают реактор. Почти все охранники теперь чёрные: броня крепче, а стреляют они быстрее.',goal:15,objective:'Победи 15 охранников сыроварни.',outro:'Реактор замедлился. До тронного зала остался дымовой мост.'},
-  {title:'Мост над дымом',story:'Под мостом кипит лава, сверху летят пули. Чёрные патрули держат путь к башне, а Король Свинтус включает аварийный режим печи.',goal:17,objective:'Прорви оборону моста и доберись до башни.',outro:'Башня открыта. До запуска печи осталось совсем немного.'},
-  {title:'Последняя подача',story:'Ты находишь главный рубильник, но его охраняет чёрный босс в броне из угольной стали. Город слышит обратный отсчёт.',boss:'black',objective:'Победи чёрного босса и отключи рубильник.',outro:'Печь остановлена, но из её ядра поднимается сам Король Свинтус.'},
-  {title:'Король Свинтус',story:'Король слился с Хрустальной печью. Уклоняйся от атак и дождись, пока ядро откроется: тогда автоприцел сам будет стрелять по боссу.',boss:'super',objective:'Победи Короля Свинтуса и спаси город.',outro:'Печь погасла. Пеппер возвращает сыр поварам — и получает самую большую пиццу в городе.'}
+  {title:'Коробка без адреса',story:'Первый бой начинается во дворе.',goal:5,objective:'Победи 5 свиней.',outro:'Открыт следующий уровень.'},
+  {title:'Короткий переулок',story:'Свиньи заняли проход между домами.',goal:6,objective:'Победи 6 свиней.',outro:'Путь через переулок свободен.'},
+  {title:'Грузовой двор',story:'На складе появились новые охранники.',goal:7,objective:'Победи 7 свиней.',outro:'Склад больше не охраняется.'},
+  {title:'Неоновая улица',story:'Противники усиливают оборону.',goal:8,objective:'Победи 8 свиней.',outro:'Неоновая улица зачищена.'},
+  {title:'Старая мастерская',story:'В мастерской свиньи готовят тяжёлое оружие.',goal:9,objective:'Победи 9 свиней.',outro:'Мастерская под контролем.'},
+  {title:'Капитан Ветчина',story:'Капитан выходит навстречу и вызывает подкрепление.',boss:'captain',objective:'Победи капитана Ветчину.',outro:'Капитан повержен.'},
+  {title:'Разбитый конвейер',story:'Оставшиеся охранники пытаются запустить конвейер.',goal:11,objective:'Победи 11 свиней.',outro:'Конвейер остановлен.'},
+  {title:'Сырный склад',story:'Склад защищают более крепкие свиньи.',goal:12,objective:'Победи 12 свиней.',outro:'Сырный склад освобождён.'},
+  {title:'Подземный тоннель',story:'В тоннеле враги нападают из темноты.',goal:13,objective:'Победи 13 свиней.',outro:'Тоннель безопасен.'},
+  {title:'Железные ворота',story:'Оборона завода становится плотнее.',goal:14,objective:'Победи 14 свиней.',outro:'Ворота открыты.'},
+  {title:'Цех упаковки',story:'В цехе включены аварийные сирены.',goal:15,objective:'Победи 15 свиней.',outro:'Цех зачищен.'},
+  {title:'Плавильная линия',story:'Жар и усиленные противники не дают остановиться.',goal:16,objective:'Победи 16 свиней.',outro:'Плавильная линия отключена.'},
+  {title:'Реакторный зал',story:'Охрана реактора использует чёрную броню.',goal:17,objective:'Победи 17 свиней.',outro:'Реактор работает нестабильно.'},
+  {title:'Дымовой мост',story:'Под мостом кипит лава, а сверху идёт обстрел.',goal:18,objective:'Победи 18 свиней.',outro:'Мост пройден.'},
+  {title:'Башня связи',story:'С башни вызывают новые отряды.',goal:19,objective:'Победи 19 свиней.',outro:'Связь врага отключена.'},
+  {title:'Чёрный коридор',story:'Каждая новая волна врагов сильнее предыдущей.',goal:20,objective:'Победи 20 свиней.',outro:'Коридор зачищен.'},
+  {title:'Предтронный зал',story:'До главного босса осталась последняя оборона.',goal:21,objective:'Победи 21 свинью.',outro:'Последняя оборона ослаблена.'},
+  {title:'Ядро печи',story:'Энергия печи усиливает всех противников.',goal:22,objective:'Победи 22 свиньи.',outro:'Ядро открыто.'},
+  {title:'Последняя подача',story:'Чёрный босс охраняет главный рубильник.',boss:'black',objective:'Победи чёрного босса.',outro:'Рубильник сломан, но из ядра поднимается Король Свинтус.'},
+  {title:'Король Свинтус',story:'Финальный босс слился с Хрустальной печью.',boss:'super',objective:'Победи супербосса и спаси город.',outro:'Печь погасла. Город спасён.'}
 ];
 const CAMPAIGN_PROGRESS_KEY='pizza-pig-campaign-unlocked';
+const BOSS_RECORD_KEY='pizza-pig-superboss-record';
+const BOSS_DIFFICULTY_RANK={easy:1,hard:2,impossible:3};
+let currentBossDifficulty='easy',bossRecordOverride=false;
+function loadBossRecord(){
+  try{
+    const value=JSON.parse(localStorage.getItem(BOSS_RECORD_KEY)||'null');
+    if(!value||!BOSS_DIFFICULTY_RANK[value.difficulty]||!Number.isFinite(value.time))return null;
+    return value;
+  }catch(error){return null}
+}
+function saveBossRecord(){
+  const old=loadBossRecord(),next={difficulty:currentBossDifficulty,time:time};
+  const oldRank=old?BOSS_DIFFICULTY_RANK[old.difficulty]:0,nextRank=BOSS_DIFFICULTY_RANK[next.difficulty];
+  if(old&&oldRank>nextRank)return false;
+  if(old&&oldRank===nextRank&&old.time<=next.time)return false;
+  try{localStorage.setItem(BOSS_RECORD_KEY,JSON.stringify(next));return true}catch(error){return false}
+}
+function refreshBossRecord(){
+  const record=loadBossRecord();
+  if(!record){$('boss-record-level').textContent='Максимальный уровень: нет';$('boss-record-time').textContent='Лучшее время: нет';return}
+  const difficulty=SUPERBOSS_DIFFICULTIES[record.difficulty]||SUPERBOSS_DIFFICULTIES.easy;
+  $('boss-record-level').textContent=`Максимальный уровень: ${difficulty.label}`;
+  $('boss-record-time').textContent=`Лучшее время: ${fmt(record.time)}`;
+}
+function refreshSurvivalRecord(){
+  let best=0;
+  try{best=Math.max(0,Number(localStorage.getItem('cola-best'))||0)}catch(error){best=0}
+  $('survival-record-time').textContent=best?`Лучшее время: ${fmt(best)}`:'Лучшее время: нет';
+}
 function loadCampaignProgress(){
   try{
     const saved=localStorage.getItem(CAMPAIGN_PROGRESS_KEY);
@@ -548,17 +596,19 @@ function showModeButtons(){
   $('character-picker').hidden=true;$('mode-menu').hidden=false;$('mode-briefing').hidden=true;
   $('continue-level').hidden=true;$('select-levels').hidden=true;$('level-select').hidden=true;$('level-back').hidden=true;
   $('game-rules').open=false;$('mode-menu').classList.remove('rules-open');
+  refreshBossRecord();
+  refreshSurvivalRecord();
 }
 function showModeBriefing(mode){
   const briefing={
     survival:['Выживание: как играть','Продержись как можно дольше. Свиней становится больше и они усиливаются постепенно.'],
     boss:['Битва с супербоссом: как победить','Изучи три сигнала босса, затем выбери сложность битвы.'],
-    story:['Сюжетная кампания: как пройти','Пройди 10 уровней по порядку, выполняя цель каждой миссии.']
+    levels:['Уровни: как проходить','Пройди 20 уровней по порядку, выполняя цель каждого уровня.']
   }[mode];
   if(!briefing)return;
   $('head').textContent=briefing[0];$('text').textContent=briefing[1];$('text').hidden=true;
   $('character-picker').hidden=true;$('mode-menu').hidden=true;$('mode-briefing').hidden=false;
-  $('briefing-survival').hidden=mode!=='survival';$('briefing-boss').hidden=mode!=='boss';$('briefing-story').hidden=mode!=='story';
+  $('briefing-survival').hidden=mode!=='survival';$('briefing-boss').hidden=mode!=='boss';$('briefing-levels').hidden=mode!=='levels';
   $('continue-level').hidden=true;$('select-levels').hidden=true;$('level-select').hidden=true;$('level-back').hidden=true;
   $('menu').hidden=false;
 }
@@ -599,8 +649,8 @@ function selectCampaignLevel(index){
 }
 function showCampaignIntro(previous=''){
   const mission=CAMPAIGN[campaignStage];
-  $('head').textContent=`Уровень ${campaignStage+1}/10 — ${mission.title}`;
-  $('text').innerHTML=`${previous?`${previous}<br><br>`:''}${mission.story}<br><br><b>Задача:</b> ${mission.objective}`;$('text').hidden=false;
+  $('head').textContent=`Уровень ${campaignStage+1}/20 — ${mission.title}`;
+  $('text').innerHTML=`${previous?`${previous}<br><br>`:''}<b>Задача:</b> ${mission.objective}`;$('text').hidden=false;
   $('go').hidden=true;$('boss-mode').hidden=true;$('levels-mode').hidden=true;$('continue-level').hidden=false;
   $('character-picker').hidden=true;$('mode-menu').hidden=true;$('mode-briefing').hidden=true;
   $('select-levels').hidden=false;$('level-select').hidden=true;$('level-back').hidden=true;
@@ -637,14 +687,14 @@ function completeCampaignLevel(){
   if(campaignStage===CAMPAIGN.length-1){
     $('head').textContent='ГОРОД СПАСЁН!';
     const cleared=campaignStage-campaignStartStage+1;
-    $('text').innerHTML=`${completed.outro}<br><br>${cleared===10?'Вся кампания пройдена!':`Маршрут завершён. Уровней пройдено: ${cleared}/10.`} Свиней побеждено: ${kills}.`;
+    $('text').innerHTML=`${completed.outro}<br><br>${cleared===20?'Все 20 уровней пройдены!':`Маршрут завершён. Уровней пройдено: ${cleared}/20.`} Свиней побеждено: ${kills}.`;
     showModeButtons();$('menu').hidden=false;return;
   }
   campaignStage++;
   showCampaignIntro(completed.outro);
 }
 function reset(mode='survival',bossDifficulty='easy'){
-  gameMode=mode;run=false;
+  gameMode=mode;run=false;currentBossDifficulty=bossDifficulty;bossRecordOverride=false;
   audioSetTheme(mode==='superboss'?'superboss':'arcade');
   p={x:29*T,y:12*T,w:22,h:44,vx:0,vy:0,hp:100,cd:0,dir:1,aim:0,target:null};
   pigs=[];shots=[];bits=[];explosions=[];pickups=[];pickupSpots=[];time=kills=hurt=bosses=warn=powerWarn=0;spawn=mode==='survival'?4.5:1;nextBoss=mode==='survival'?SURVIVAL_EASY_TIME+BOSS_EVERY:BOSS_EVERY;nextHeart=mode==='superboss'?8:10;nextNuke=30;nextArmor=mode==='superboss'?15:20;nextWeapon=mode==='superboss'?18:25;nextBoots=mode==='superboss'?25:35;nextMagnet=45;nextPigPower=mode==='survival'?SURVIVAL_EASY_TIME+10:20;pigPowerLevel=0;campaignStage=campaignStartStage=campaignKills=0;campaignBossSpawned=false;armorUntil=weaponUntil=bootsUntil=magnetUntil=0;dashTime=dashCooldown=combo=comboTimer=0;dashDir=1;oneShotActive=adminArmorActive=cheatUsed=false;cam=p.x-VW/2;
@@ -664,8 +714,14 @@ function end(won=false){
   audioSfx(won?'bossKill':'gameover');
   const bossMode=gameMode==='superboss',levelsMode=gameMode==='levels';
   $('head').textContent=bossMode?(won?'СУПЕРБОСС ПОВЕРЖЕН!':'ПОРАЖЕНИЕ!'):levelsMode?'МИССИЯ ПРОВАЛЕНА':'тебя убили!';
-  let result=bossMode?`${won?'Победа! Супербосс повержен.':'Супербосс оказался сильнее.'}<br>Время битвы: ${fmt(time)}`:levelsMode?`Кампания остановлена на уровне ${campaignStage+1}/10: ${CAMPAIGN[campaignStage].title}<br>Свиней побеждено: ${kills}`:`Ты продержался: ${fmt(time)}<br>Свиней убито: ${kills}<br>Из них боссов: ${bosses}`;
-  if(cheatUsed)result+=bossMode||levelsMode?'<br>Использован чит-код':'<br>Использован чит-код — рекорд не записан';
+    let result=bossMode?`${won?'Победа! Супербосс повержен.':'Супербосс оказался сильнее.'}<br>Время битвы: ${fmt(time)}`:levelsMode?`Уровни остановлены на уровне ${campaignStage+1}/20: ${CAMPAIGN[campaignStage].title}<br>Свиней побеждено: ${kills}`:`Ты продержался: ${fmt(time)}<br>Свиней убито: ${kills}<br>Из них боссов: ${bosses}`;
+  if(bossMode&&won){
+    const canRecord=!cheatUsed||bossRecordOverride;
+    if(canRecord){
+      const saved=saveBossRecord();
+      result+=saved?'<br>Рекорд супербосса записан!': '<br>Рекорд не улучшен.';
+    }else result+='<br>Использован чит-код — рекорд не записан';
+  }else if(cheatUsed)result+=bossMode||levelsMode?'<br>Использован чит-код':'<br>Использован чит-код — рекорд не записан';
   else if(!bossMode&&!levelsMode){
     let best=time;
     try{best=Math.max(time,+localStorage.getItem('cola-best')||0);localStorage.setItem('cola-best',best)}catch{}
@@ -1393,11 +1449,11 @@ function draw(){
   if(activeBoss){
     const stateLabel=activeBoss.superBoss?(activeBoss.vulnerable?`ВИЗОР ТРЕСНУЛ • БОСС УЯЗВИМ ${Math.max(0,activeBoss.vulnerabilityTimer).toFixed(1)}с`:activeBoss.attackState==='slam'?'ВЗРЫВ! УБЕГАЙ ИЗ КРУГА':`ЩИТ АКТИВЕН • ОКНО ЧЕРЕЗ ${Math.ceil(activeBoss.shieldCycle)}с`):activeBoss.attackState==='slam'?'ВЗРЫВ! УБЕГАЙ ИЗ КРУГА':'БОСС ГОТОВИТ ВЗРЫВ';
     g.textAlign='center';g.font='18px "Russo One",sans-serif';g.fillStyle=activeBoss.superBoss&&activeBoss.vulnerable?'#72ff9a':'#ff62e4';
-    g.fillText(`${activeBoss.superBoss?`ФАЗА ${superPhase(activeBoss)} • `:''}${gameMode==='levels'?'УРОВЕНЬ '+(campaignStage+1)+'/10 • ':''}${stateLabel}`,VW/2,82,VW-24);
+    g.fillText(`${activeBoss.superBoss?`ФАЗА ${superPhase(activeBoss)} • `:''}${gameMode==='levels'?'УРОВЕНЬ '+(campaignStage+1)+'/20 • ':''}${stateLabel}`,VW/2,82,VW-24);
   }
   else if(gameMode==='levels'){
     const mission=CAMPAIGN[campaignStage],progress=mission.boss==='captain'?'КАПИТАН ВЕТЧИНА':`${campaignKills}/${mission.goal}`;
-    g.textAlign='center';g.font='21px "Russo One",sans-serif';g.fillStyle='#ffd23f';g.fillText(`УРОВЕНЬ ${campaignStage+1}/10 • ${progress}`,VW/2,82);
+    g.textAlign='center';g.font='21px "Russo One",sans-serif';g.fillStyle='#ffd23f';g.fillText(`УРОВЕНЬ ${campaignStage+1}/20 • ${progress}`,VW/2,82);
   }
   else if(warn>0){g.textAlign='center';g.font='36px "Russo One",sans-serif';g.fillStyle='#ffd23f';g.fillText('БОСС СВИНЬЯ!',VW/2,80)}
   else if(powerWarn>0){g.textAlign='center';g.font='24px "Russo One",sans-serif';g.fillStyle='#ff7651';g.fillText(`СВИНЬИ СИЛЬНЕЕ! x${pigPowerLevel}`,VW/2,80)}
@@ -1431,6 +1487,7 @@ cv.addEventListener('pointerdown',e=>{
   const code=password===null?null:password.trim().toLowerCase();
   if(code==='admingun'){oneShotActive=true;cheatUsed=true}
   else if(code==='adminarmor'){adminArmorActive=true;cheatUsed=true}
+  else if(code==='admdanil'){bossRecordOverride=true;alert('Запись рекорда супербосса разрешена')}
   else if(password!==null)alert('Неверный пароль');
 });
 const releaseKeys=()=>{for(const k in keys)keys[k]=false};
@@ -1459,9 +1516,9 @@ document.addEventListener('touchend',e=>{
 },{passive:false});
 $('go').onclick=()=>showModeBriefing('survival');
 $('boss-mode').onclick=()=>showModeBriefing('boss');
-$('levels-mode').onclick=()=>showModeBriefing('story');
+ $('levels-mode').onclick=()=>showModeBriefing('levels');
 $('briefing-survival-start').onclick=()=>start('survival');
-$('briefing-story-start').onclick=showLevelSelect;
+$('briefing-levels-start').onclick=showLevelSelect;
 document.querySelectorAll('.briefing-back').forEach(button=>button.onclick=returnToModeMenu);
 document.querySelectorAll('[data-boss-difficulty]').forEach(button=>{
   button.onclick=()=>start('superboss',button.dataset.bossDifficulty);
@@ -1480,13 +1537,13 @@ $('character-continue').onclick=showWeaponPicker;
 $('weapon-back').onclick=showCharacterPicker;
 $('weapon-continue').onclick=()=>{
   $('head').textContent='Выбери режим';
-  $('text').textContent='Выбери режим игры или продолжи сюжетную кампанию.';
+  $('text').textContent='Выбери режим игры или открой список уровней.';
   showModeButtons();$('menu').hidden=false;
 };
 $('character-back').onclick=showCharacterPicker;
 $('continue-level').onclick=beginLevel;
 $('select-levels').onclick=showLevelSelect;
-$('level-back').onclick=()=>{showModeButtons();$('head').textContent='Выбери режим';$('text').textContent='Выбери режим игры или продолжи сюжетную кампанию.';$('menu').hidden=false};
+$('level-back').onclick=()=>{showModeButtons();$('head').textContent='Выбери режим';$('text').textContent='Выбери режим игры или открой список уровней.';$('menu').hidden=false};
 for(let i=0;i<CAMPAIGN.length;i++){
   const button=document.createElement('button');
   button.type='button';button.dataset.level=String(i);
