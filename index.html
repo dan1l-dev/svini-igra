@@ -21,7 +21,7 @@ canvas{display:block;width:min(100vw,calc((100vh - 20px)*960/544));width:min(100
 h1{margin:0;font-size:clamp(20px,5vw,32px);font-weight:400}
 p{margin:10px 0;line-height:1.6;font-size:15px}
 button{font:inherit;background:#d8232a;color:#fff;border:0;border-radius:10px;padding:12px 28px;cursor:pointer}
-#go,#boss-mode,#levels-mode,#continue-level,#select-levels,#level-back,#character-continue,#character-back{display:block;width:100%;margin-top:8px}
+#go,#boss-mode,#levels-mode,#continue-level,#select-levels,#level-back,#character-continue,#character-back,#weapon-back,#weapon-continue{display:block;width:100%;margin-top:8px}
 #go[hidden],#boss-mode[hidden],#levels-mode[hidden],#continue-level[hidden],#select-levels[hidden],#level-back[hidden],#character-picker[hidden],#mode-menu[hidden],#mode-briefing[hidden],#level-select[hidden],.briefing-panel[hidden]{display:none}
 #boss-mode{background:#542276;border:2px solid #ffd23f}
 #levels-mode,#continue-level,#select-levels,#character-continue{background:#225c48;border:2px solid #74e6a5}
@@ -65,6 +65,9 @@ button{font:inherit;background:#d8232a;color:#fff;border:0;border-radius:10px;pa
 #character-select button,#weapon-skin-select button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;padding:6px 2px;background:#58413d;border:2px solid transparent;font-size:clamp(9px,2.3vw,12px);line-height:1.15}
 #character-select button[aria-pressed="true"],#weapon-skin-select button[aria-pressed="true"]{background:#225c48;border-color:#ffd23f}
 .character-icon{font-size:clamp(20px,5vw,26px);line-height:1}
+#character-continue.menu-next,#weapon-continue.menu-next{min-height:54px;padding:16px 30px;font-size:18px;box-shadow:0 6px 0 #8d283e,0 12px 24px #0005}
+#weapon-back.menu-back{padding:8px 12px;font-size:12px;background:#58413d;border:2px solid #a68b7c;box-shadow:none}
+#mode-menu>button{padding:9px 14px;margin-top:6px;font-size:13px}
 #level-select{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
 #level-select button{padding:10px 8px;font-size:clamp(12px,2.4vw,16px)}
 #level-select button:disabled{background:#494252;color:#b9b3c2;cursor:not-allowed;opacity:.72}
@@ -193,14 +196,20 @@ button{font:inherit;background:#d8232a;color:#fff;border:0;border-radius:10px;pa
 <div id="menu"><div id="card">
 <h1 id="head">Выбери персонажа</h1>
 <p id="text">Выбери персонажа и скин оружия, затем выбери режим игры.</p>
-<div id="character-picker" role="group" aria-label="Выбор персонажа">
+<div id="character-picker" role="group" aria-label="Выбор персонажа и оружия">
+<div id="character-step">
 <strong>Выбери персонажа</strong>
 <div id="character-select"></div>
 <small>У всех одинаковые характеристики</small>
+<button id="character-continue" class="menu-next" type="button">Дальше</button>
+</div>
+<div id="weapon-step" hidden>
 <strong>Выбери скин оружия</strong>
 <div id="weapon-skin-select" role="group" aria-label="Выбор скина оружия"></div>
 <small>Скины меняют только внешний вид</small>
-<button id="character-continue" type="button">Продолжить</button>
+<button id="weapon-back" class="menu-back" type="button">Назад</button>
+<button id="weapon-continue" class="menu-next" type="button">Дальше</button>
+</div>
 </div>
 <div id="mode-menu" hidden>
 <button id="go">Выживание</button>
@@ -561,6 +570,8 @@ function returnToModeMenu(){
 function showCharacterPicker(){
   $('head').textContent='Выбери персонажа';
   $('text').textContent='Выбери персонажа и скин оружия, затем выбери режим игры.';$('text').hidden=false;
+  $('character-step').hidden=false;
+  $('weapon-step').hidden=true;
   $('character-picker').hidden=false;$('mode-menu').hidden=true;$('mode-briefing').hidden=true;
   $('continue-level').hidden=true;$('select-levels').hidden=true;$('level-select').hidden=true;$('level-back').hidden=true;
   $('menu').hidden=false;
@@ -1455,7 +1466,19 @@ document.querySelectorAll('.briefing-back').forEach(button=>button.onclick=retur
 document.querySelectorAll('[data-boss-difficulty]').forEach(button=>{
   button.onclick=()=>start('superboss',button.dataset.bossDifficulty);
 });
-$('character-continue').onclick=()=>{
+function showWeaponPicker(){
+  $('head').textContent='Выбери скин оружия';
+  $('text').textContent='Выбери внешний вид своей пушки.';
+  $('character-step').hidden=true;
+  $('weapon-step').hidden=false;
+  $('character-picker').hidden=false;
+  $('mode-menu').hidden=true;
+  $('mode-briefing').hidden=true;
+  $('menu').hidden=false;
+}
+$('character-continue').onclick=showWeaponPicker;
+$('weapon-back').onclick=showCharacterPicker;
+$('weapon-continue').onclick=()=>{
   $('head').textContent='Выбери режим';
   $('text').textContent='Выбери режим игры или продолжи сюжетную кампанию.';
   showModeButtons();$('menu').hidden=false;
