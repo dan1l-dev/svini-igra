@@ -26,11 +26,10 @@ canvas{display:block;width:min(100vw,calc((100vh - 20px)*960/544));width:min(100
 h1{margin:0;font-size:clamp(20px,5vw,32px);font-weight:400}
 p{margin:10px 0;line-height:1.6;font-size:15px}
 button{font:inherit;background:#d8232a;color:#fff;border:0;border-radius:10px;padding:12px 28px;cursor:pointer}
-#go,#boss-mode,#levels-mode,#light-mode,#continue-level,#select-levels,#level-back,#character-continue,#character-back,#weapon-back,#weapon-continue,#rematch{display:block;width:100%;margin-top:8px}
-#go[hidden],#boss-mode[hidden],#levels-mode[hidden],#continue-level[hidden],#select-levels[hidden],#level-back[hidden],#rematch[hidden],#character-picker[hidden],#mode-menu[hidden],#mode-briefing[hidden],#level-select[hidden],.briefing-panel[hidden]{display:none}
+#go,#boss-mode,#levels-mode,#light-mode,#continue-level,#select-levels,#level-back,#character-continue,#shop-back,#rematch{display:block;width:100%;margin-top:8px}
+#go[hidden],#boss-mode[hidden],#levels-mode[hidden],#continue-level[hidden],#select-levels[hidden],#level-back[hidden],#rematch[hidden],#character-picker[hidden],#mode-menu[hidden],#mode-briefing[hidden],#weapon-shop[hidden],#level-select[hidden],.briefing-panel[hidden]{display:none}
 #boss-mode{background:#542276;border:2px solid #ffd23f}
 #levels-mode,#continue-level,#select-levels,#character-continue{background:#225c48;border:2px solid #74e6a5}
-#character-back{background:#58413d;border:2px solid #a68b7c}
 #mode-briefing{text-align:left}
 #records-panel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:9px;padding:8px 6px;border-top:2px solid #111;border-bottom:2px solid #111;background:#ffffff52;color:#111;text-align:center;font:12px/1.3 system-ui,sans-serif}
 .record-column{min-width:0}
@@ -71,38 +70,31 @@ button{font:inherit;background:#d8232a;color:#fff;border:0;border-radius:10px;pa
 #character-picker strong{font-size:13px}
 #character-picker small{display:block;margin-top:5px;font:11px system-ui,sans-serif;opacity:.75}
 #character-select{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:6px}
-#weapon-skin-select{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:6px}
-#character-select button,#weapon-skin-select button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;padding:6px 2px;background:#58413d;border:2px solid transparent;font-size:clamp(9px,2.3vw,12px);line-height:1.15}
-#character-select button[aria-pressed="true"],#weapon-skin-select button[aria-pressed="true"]{background:#225c48;border-color:#ffd23f}
+#character-select button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;padding:6px 2px;background:#58413d;border:2px solid transparent;font-size:clamp(9px,2.3vw,12px);line-height:1.15}
+#character-select button[aria-pressed="true"]{background:#225c48;border-color:#ffd23f}
 .character-icon{font-size:clamp(20px,5vw,26px);line-height:1}
-#card:has(#character-step:not([hidden])),#card:has(#weapon-step:not([hidden])){width:min(760px,94vw)}
-#character-step,#weapon-step{padding:4px 0}
-#character-step>strong,#weapon-step>strong{display:none}
-#character-select,#weapon-skin-select{align-items:stretch}
-#character-select button,#weapon-skin-select button{min-height:88px;padding:10px 8px;gap:7px}
-#weapon-step[hidden]{display:none}
-#weapon-step:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:center}
-#weapon-step:not([hidden])>#weapon-skin-select,#weapon-step:not([hidden])>small{grid-column:1/-1}
-#weapon-step:not([hidden])>#weapon-back,#weapon-step:not([hidden])>#weapon-continue{width:100%;margin-top:6px}
-#weapon-step:not([hidden])>#weapon-back{grid-column:1;grid-row:4}
-#weapon-step:not([hidden])>#weapon-continue{grid-column:2;grid-row:4}
-#weapon-step:not([hidden])>#weapon-back,#weapon-step:not([hidden])>#weapon-continue{min-height:54px;align-self:start;box-sizing:border-box}
+#card:has(#character-step:not([hidden])){width:min(760px,94vw)}
+#character-step{padding:4px 0}
+#character-step>strong{display:none}
+#character-select{align-items:stretch}
+#character-select button{min-height:88px;padding:10px 8px;gap:7px}
+#shop-balance{margin:8px 0;padding:8px;border:2px solid #d5a92b;border-radius:10px;background:#fff2b8;color:#342314;font-size:18px}
+#shop-note{margin:6px 0;font:12px/1.4 system-ui,sans-serif}
+#weapon-shop h2{margin:12px 0 4px;font-size:18px}
+.shop-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.shop-grid button{display:flex;min-height:92px;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:8px 4px;background:#58413d;border:2px solid transparent;font-size:clamp(10px,2.2vw,13px);line-height:1.2}
+.shop-grid button[aria-pressed="true"]{background:#225c48;border-color:#ffd23f}
+.shop-grid button:disabled{opacity:.55;cursor:not-allowed}
+.shop-grid .shop-icon{font-size:26px;line-height:1}
+#shop-back{background:#58413d;border:2px solid #a68b7c}
 @media (orientation:landscape) and (max-height:620px){
-  #card:has(#character-step:not([hidden])),#card:has(#weapon-step:not([hidden])){width:min(760px,94vw);padding:6px 18px}
+  #card:has(#character-step:not([hidden])){width:min(760px,94vw);padding:6px 18px}
   #character-picker{margin:3px 0 5px}
-  #character-select,#weapon-skin-select{gap:5px;margin-top:3px}
-  #character-select button,#weapon-skin-select button{min-height:62px;padding:5px 6px;gap:3px}
-  #character-select .character-icon,#weapon-skin-select .character-icon{font-size:22px}
-  #weapon-step:not([hidden]){gap:4px}
-  #weapon-step:not([hidden])>#weapon-back,#weapon-step:not([hidden])>#weapon-continue{margin-top:3px;padding:8px 12px}
+  #character-select{gap:5px;margin-top:3px}
+  #character-select button{min-height:62px;padding:5px 6px;gap:3px}
+  #character-select .character-icon{font-size:22px}
 }
-@media(max-width:560px){
-  #weapon-step:not([hidden]){display:flex;flex-direction:column;gap:5px}
-  #weapon-step:not([hidden])>#weapon-skin-select,#weapon-step:not([hidden])>small,#weapon-step:not([hidden])>#weapon-back,#weapon-step:not([hidden])>#weapon-continue{width:100%}
-  #weapon-step:not([hidden])>#weapon-back,#weapon-step:not([hidden])>#weapon-continue{margin-top:3px}
-}
-#character-continue.menu-next,#weapon-continue.menu-next{min-height:54px;padding:16px 30px;font-size:18px;box-shadow:0 6px 0 #8d283e,0 12px 24px #0005}
-#weapon-back.menu-back{padding:8px 12px;font-size:12px;background:#58413d;border:2px solid #a68b7c;box-shadow:none}
+#character-continue.menu-next{min-height:54px;padding:16px 30px;font-size:18px;box-shadow:0 6px 0 #8d283e,0 12px 24px #0005}
 #mode-menu>button{padding:9px 14px;margin-top:6px;font-size:13px}
 #light-mode{background:#397b5b;border-color:#a7f3c2}
 #audio-settings{display:grid;gap:10px;margin:10px 0;padding:4px 0;font:13px system-ui,sans-serif}
@@ -180,6 +172,7 @@ button{font:inherit;background:#d8232a;color:#fff;border:0;border-radius:10px;pa
   #mode-menu>button{width:100%;margin:0;padding:8px;font-size:13px}
   #mode-menu>#records-panel,#mode-menu>#game-rules{grid-column:1/-1}
   #mode-menu>#audio-settings{grid-column:1/-1}
+  #mode-menu>#coin-balance,#mode-menu>#shop-open{grid-column:1/-1}
   #game-rules{margin-top:4px}
   #game-rules .rules-content{display:block;column-count:2;column-gap:12px;padding:5px 8px}
   #game-rules p{break-inside:avoid;margin:2px 0}
@@ -211,6 +204,7 @@ button{font:inherit;background:#d8232a;color:#fff;border:0;border-radius:10px;pa
   #mode-menu>button{width:100%;margin:0;padding:7px 5px;font-size:12px}
   #mode-menu>#records-panel,#mode-menu>#game-rules{grid-column:1/-1}
   #mode-menu>#audio-settings{grid-column:1/-1}
+  #mode-menu>#coin-balance,#mode-menu>#shop-open{grid-column:1/-1}
   #game-rules{margin-top:3px}
   #game-rules summary{padding:4px;font-size:12px}
   #game-rules .rules-content{gap:3px;padding:4px}
@@ -218,8 +212,8 @@ button{font:inherit;background:#d8232a;color:#fff;border:0;border-radius:10px;pa
   #character-picker{margin:4px 0}
   #character-picker strong{font-size:11px}
   #character-picker small{margin-top:2px;font-size:9px}
-  #character-select,#weapon-skin-select{gap:4px;margin-top:3px}
-  #character-select button,#weapon-skin-select button{gap:2px;padding:4px 2px;font-size:10px}
+  #character-select{gap:4px;margin-top:3px}
+  #character-select button{gap:2px;padding:4px 2px;font-size:10px}
   .character-icon{font-size:20px}
   #character-continue,#continue-level,#select-levels,#level-back{margin-top:4px;padding:7px 10px;font-size:12px}
   .briefing-steps{gap:5px;margin:6px 0}
@@ -279,29 +273,23 @@ button{font:inherit;background:#d8232a;color:#fff;border:0;border-radius:10px;pa
 <div id="game-actions"><button id="settings-button" type="button" aria-label="Настройки">⚙</button><button id="game-restart" type="button" aria-label="Рестарт">↻</button></div>
 <button id="pc-dash" type="button" aria-label="Рывок">⚡ РЫВОК (E/Shift)</button>
 <div id="menu"><div id="card">
-<h1 id="head">Выбери персонажа</h1>
-<p id="text">Выбери персонажа и скин оружия, затем выбери режим игры.</p>
-<div id="character-picker" role="group" aria-label="Выбор персонажа и оружия">
+<h1 id="head">Выбери режим</h1>
+<p id="text">Выбери режим игры или открой список уровней.</p>
+<div id="character-picker" role="group" aria-label="Выбор персонажа" hidden>
 <div id="character-step">
 <strong>Выбери персонажа</strong>
 <div id="character-select"></div>
-<small>У всех одинаковые характеристики</small>
+<small>У всех одинаковые характеристики. Новых персонажей можно купить в магазине.</small>
 <button id="character-continue" class="menu-next" type="button">Дальше</button>
 </div>
-<div id="weapon-step" hidden>
-<strong>Выбери скин оружия</strong>
-<div id="weapon-skin-select" role="group" aria-label="Выбор скина оружия"></div>
-<small>Скины меняют только внешний вид</small>
-<button id="weapon-back" class="menu-back" type="button">Назад</button>
-<button id="weapon-continue" class="menu-next" type="button">Дальше</button>
 </div>
-</div>
-<div id="mode-menu" hidden>
+<div id="mode-menu">
 <button id="go">Выживание</button>
 <button id="boss-mode">Битва с супербоссом</button>
 <button id="levels-mode">Уровни: 20</button>
 <button id="light-mode">Лёгкий бесконечный</button>
-<button id="character-back" type="button">Выбрать персонажа</button>
+<div id="coin-balance" aria-live="polite">🪙 0 монет</div>
+<button id="shop-open" type="button">🛒 Магазин</button>
 <button id="rematch" type="button" hidden>⚔ Быстрый реванш</button>
 <div id="records-panel" aria-label="Рекорды игры">
 <div class="record-column"><strong>РЕКОРД ВЫЖИВАНИЯ</strong><span id="survival-record-time">Лучшее время: нет</span></div>
@@ -316,10 +304,19 @@ button{font:inherit;background:#d8232a;color:#fff;border:0;border-radius:10px;pa
 <p><b>Опасности:</b> чёрные свиньи: ×3 HP и двойные пули; лава наносит 20 урона, боссы и чёрные свиньи её переживают. Обычный босс: взрыв 25 урона — выйди из круга. Ядерка раз в 30 с (кроме битвы с супербоссом) убивает обычных свиней, но не боссов; исчезает через 3 с.</p>
 <p><b>Супербосс:</b> щит поглощает попадания. Через 15 с и затем каждые 15 с визор открывается на 1,2 с (лёгкая) или 0,8 с (сложная/невозможная). Босс замирает; автоприцел стреляет в него. Сложная: HP, скорость и урон пуль ×1,5; взрыв убивает сразу. Невозможная: HP ×3 от сложной, скорость/частота взрывов ×2, урон пуль ×2; взрыв убивает сразу.</p>
 <p><b>Уровни:</b> 20 испытаний; победа открывает следующий. На 6-м уровне капитан, на 19-м чёрный босс, на 20-м супербосс.</p>
-<p><b>Чит-коды:</b> <code>admingun</code> — ваншот с автонаведением и взрывом (1 выстрел в 1,5 с); <code>adminarmor</code> — бесконечная броня, кроме лавы; <code>admdanil</code> — разрешает записать рекорд супербосса даже после других читов; <code>adminlwl</code> — временно показывает рекорды 9999 минут и 1 секунду. Повторный ввод возвращает настоящую статистику.</p>
+<p><b>Чит-коды:</b> <code>admingun</code> — ваншот с автонаведением и взрывом (1 выстрел в 1,5 с); <code>adminarmor</code> — бесконечная броня, кроме лавы; <code>admdanil</code> — разрешает записать рекорд супербосса даже после других читов; <code>adminlwl</code> — временно показывает рекорды 9999 минут и 1 секунду; <code>danildanil</code> — начисляет 999 999 монет. При использовании любого чит-кода монеты за убийства до конца боя не начисляются.</p>
 </div>
 </details>
 </div>
+<section id="weapon-shop" hidden aria-labelledby="head">
+<p id="shop-balance" aria-live="polite">🪙 0 монет</p>
+<p id="shop-note">За обычную свинью дают 1 монету, за босса — 5, за супербосса — 10, 20 или 50 (лёгкий, сложный, невозможный). При использовании чит-кода боевые награды монетами отключаются до конца боя. Персонажи не меняют характеристики, скины меняют только внешний вид оружия.</p>
+<h2>Персонажи</h2>
+<div id="shop-characters" class="shop-grid" role="group" aria-label="Персонажи"></div>
+<h2>Скины оружия</h2>
+<div id="shop-skins" class="shop-grid" role="group" aria-label="Скины оружия"></div>
+<button id="shop-back" type="button">Назад к режимам</button>
+</section>
 <div id="mode-briefing" hidden>
 <section id="briefing-survival" class="briefing-panel" hidden>
 <div class="briefing-steps">
@@ -417,19 +414,95 @@ addEventListener('orientationchange',()=>setTimeout(resizeCanvas,80),{passive:tr
 resizeCanvas();
 const cheatButton={x:14,y:68,w:100,h:26};
 const CHARACTERS=[
-  {id:'pizza',name:'Пицца',icon:'🍕'},
-  {id:'burger',name:'Бургер',icon:'🍔'},
-  {id:'taco',name:'Тако',icon:'🌮'},
-  {id:'donut',name:'Пончик',icon:'🍩'},
-  {id:'sushi',name:'Суши',icon:'🍣'}
+  {id:'pizza',name:'Пицца',icon:'🍕',cost:0},
+  {id:'burger',name:'Бургер',icon:'🍔',cost:25},
+  {id:'taco',name:'Тако',icon:'🌮',cost:35},
+  {id:'donut',name:'Пончик',icon:'🍩',cost:45},
+  {id:'sushi',name:'Суши',icon:'🍣',cost:55}
 ];
 const WEAPON_SKINS=[
-  {id:'classic',name:'Классика',icon:'🔫'},
-  {id:'neon',name:'Неон',icon:'⚡'},
-  {id:'gold',name:'Золото',icon:'✨'}
+  {id:'classic',name:'Классика',icon:'🔫',cost:0},
+  {id:'neon',name:'Неон',icon:'⚡',cost:20},
+  {id:'gold',name:'Золото',icon:'✨',cost:40},
+  {id:'ruby',name:'Рубин',icon:'💎',cost:65},
+  {id:'forest',name:'Лесной',icon:'🌿',cost:85},
+  {id:'plasma',name:'Плазма',icon:'☄️',cost:110}
 ];
-let selectedCharacter='pizza';
-let selectedWeaponSkin='classic';
+const WEAPON_SHOP_KEY='pizza-pig-weapon-shop-v1';
+function loadShopProgress(){
+  try{
+    const saved=JSON.parse(localStorage.getItem(WEAPON_SHOP_KEY)||'null');
+    const validSkins=new Set(WEAPON_SKINS.map(skin=>skin.id));
+    const validCharacters=new Set(CHARACTERS.map(character=>character.id));
+    const ownedSkins=new Set(['classic']);
+    const ownedCharacters=new Set(['pizza']);
+    if(Array.isArray(saved?.owned))for(const id of saved.owned)if(validSkins.has(id))ownedSkins.add(id);
+    if(Array.isArray(saved?.ownedCharacters))for(const id of saved.ownedCharacters)if(validCharacters.has(id))ownedCharacters.add(id);
+    const equippedSkin=ownedSkins.has(saved?.equipped)?saved.equipped:'classic';
+    const selectedCharacter=ownedCharacters.has(saved?.selectedCharacter)?saved.selectedCharacter:'pizza';
+    return{coins:Number.isSafeInteger(saved?.coins)?Math.max(0,saved.coins):0,ownedSkins,ownedCharacters,equippedSkin,selectedCharacter};
+  }catch(error){console.error('Не удалось загрузить прогресс магазина.',error);return{coins:0,ownedSkins:new Set(['classic']),ownedCharacters:new Set(['pizza']),equippedSkin:'classic',selectedCharacter:'pizza'}}
+}
+let shopProgress=loadShopProgress();
+let weaponCoins=shopProgress.coins;
+let ownedWeaponSkins=shopProgress.ownedSkins;
+let ownedCharacters=shopProgress.ownedCharacters;
+let selectedCharacter=shopProgress.selectedCharacter;
+let selectedWeaponSkin=shopProgress.equippedSkin;
+function saveShopProgress(){
+  try{localStorage.setItem(WEAPON_SHOP_KEY,JSON.stringify({version:1,coins:weaponCoins,owned:[...ownedWeaponSkins],equipped:selectedWeaponSkin,ownedCharacters:[...ownedCharacters],selectedCharacter}))}
+  catch(error){console.error('Не удалось сохранить прогресс магазина.',error)}
+}
+function refreshCoinBalance(){
+  const text=`🪙 ${weaponCoins} монет`;
+  $('coin-balance').textContent=text;
+  $('shop-balance').textContent=text;
+}
+function refreshShop(){
+  refreshCoinBalance();
+  for(const button of $('shop-characters').children){
+    const character=CHARACTERS.find(item=>item.id===button.dataset.character);
+    if(!character)continue;
+    const owned=ownedCharacters.has(character.id),selected=selectedCharacter===character.id;
+    button.disabled=!owned&&weaponCoins<character.cost;
+    button.setAttribute('aria-pressed',String(selected));
+    button.title=owned?(selected?'Выбран этот персонаж':'Нажми, чтобы выбрать'):`Цена: ${character.cost} монет`;
+    button.querySelector('.shop-action').textContent=selected?'Выбран':owned?'Выбрать':`Купить · ${character.cost} 🪙`;
+  }
+  for(const button of $('shop-skins').children){
+    const skin=WEAPON_SKINS.find(item=>item.id===button.dataset.skin);
+    if(!skin)continue;
+    const owned=ownedWeaponSkins.has(skin.id),equipped=selectedWeaponSkin===skin.id;
+    button.disabled=!owned&&weaponCoins<skin.cost;
+    button.setAttribute('aria-pressed',String(equipped));
+    button.title=owned?(equipped?'Выбран этот скин':'Нажми, чтобы экипировать'):`Цена: ${skin.cost} монет`;
+    button.querySelector('.shop-action').textContent=equipped?'Выбрано':owned?'Экипировать':`Купить · ${skin.cost} 🪙`;
+  }
+}
+function earnWeaponCoins(amount){
+  weaponCoins+=amount;
+  saveShopProgress();
+  refreshCoinBalance();
+  refreshShop();
+}
+function activateCheatCode(code){
+  if(code==='admingun'){oneShotActive=true;cheatUsed=true;return null}
+  if(code==='adminarmor'){adminArmorActive=true;cheatUsed=true;return null}
+  if(code==='admdanil'){bossRecordOverride=true;cheatUsed=true;return'Запись рекорда супербосса разрешена'}
+  if(code==='adminlwl'){
+    cheatUsed=true;
+    adminStatsActive=!adminStatsActive;
+    refreshBossRecord();
+    refreshSurvivalRecord();
+    return adminStatsActive?'Статистика включена: выживание 9999 минут, супербосс 1 секунда':'Настоящая статистика восстановлена';
+  }
+  if(code==='danildanil'){
+    cheatUsed=true;
+    earnWeaponCoins(999999);
+    return'Начислено 999 999 монет. Награды за убийства отключены до конца боя';
+  }
+  return false;
+}
 const map=[...Array(H)].map(()=>Array(W).fill(0));
 const box=(x,y,w,h,v=1)=>{for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)map[j][i]=v};
 box(0,14,W,3);box(0,0,1,H);box(W-1,0,1,H);
@@ -439,7 +512,7 @@ for(const a of [[3,11,5,1],[14,11,7,1],[31,10,6,1],[42,11,3,1],[8,8,4,1],[22,8,7
 const skyThemes=[['#40223a','#bd6d57'],['#211942','#895374'],['#101e3d','#39728a'],['#391a22','#ad4c33'],['#2a1228','#9c293f'],['#172b3b','#66825f'],['#2b2740','#b99a45'],['#15132d','#67505b'],['#330e1d','#d04035'],['#0b102b','#5f1a61']];
 let sky;
 function setSkyTheme(){
-  const [top,bottom]=gameMode==='levels'?skyThemes[campaignStage]:['#1d1440','#8a3f55'];
+  const [top,bottom]=gameMode==='levels'?skyThemes[campaignStage%skyThemes.length]:['#1d1440','#8a3f55'];
   sky=g.createLinearGradient(0,0,0,544);sky.addColorStop(0,top);sky.addColorStop(1,bottom);
 }
 const keys={};
@@ -727,8 +800,10 @@ function damage(d,lavaDamage=false){
   const amount=lavaDamage?d:armorUntil>time?Math.max(1,Math.ceil(d*.4)):d;
   p.hp-=gameMode==='light'&&!lavaDamage?Math.max(1,Math.ceil(amount*.8)):amount;hurt=.15;damageFlash=.12;screenShake=Math.max(screenShake,lavaDamage?5:8);
 }
-function registerKill(boss){
+const SUPERBOSS_COINS={easy:10,hard:20,impossible:50};
+function registerKill(boss,enemy){
   kills++;if(boss)bosses++;
+  if(!cheatUsed)earnWeaponCoins(enemy?.superBoss?SUPERBOSS_COINS[enemy.difficulty]||SUPERBOSS_COINS.easy:boss?5:1);
   if(boss)audioSfx('bossKill');
   if(gameMode==='levels')campaignKills++;
   combo++;comboTimer=3;
@@ -823,11 +898,22 @@ function showModeButtons(){
   $('text').hidden=false;
   $('go').hidden=false;$('boss-mode').hidden=false;$('levels-mode').hidden=false;$('light-mode').hidden=false;
   $('rematch').hidden=true;
-  $('character-picker').hidden=true;$('mode-menu').hidden=false;$('mode-briefing').hidden=true;
+  $('character-picker').hidden=true;$('mode-menu').hidden=false;$('mode-briefing').hidden=true;$('weapon-shop').hidden=true;
   $('continue-level').hidden=true;$('select-levels').hidden=true;$('level-select').hidden=true;$('level-back').hidden=true;
   $('game-rules').open=false;$('mode-menu').classList.remove('rules-open');
+  refreshCoinBalance();
   refreshBossRecord();
   refreshSurvivalRecord();
+}
+function showWeaponShop(){
+  deathShake=0;
+  $('menu').classList.remove('end-menu');
+  $('head').textContent='Магазин';
+  $('text').hidden=true;
+  $('character-picker').hidden=true;$('mode-menu').hidden=true;$('mode-briefing').hidden=true;
+  $('weapon-shop').hidden=false;
+  refreshShop();
+  $('menu').hidden=false;
 }
 function showModeBriefing(mode){
   deathShake=0;
@@ -841,7 +927,7 @@ function showModeBriefing(mode){
   }[mode];
   if(!briefing)return;
   $('head').textContent=briefing[0];$('text').textContent=briefing[1];$('text').hidden=true;
-  $('character-picker').hidden=true;$('mode-menu').hidden=true;$('mode-briefing').hidden=false;
+  $('character-picker').hidden=true;$('mode-menu').hidden=true;$('mode-briefing').hidden=false;$('weapon-shop').hidden=true;
   $('briefing-survival').hidden=mode!=='survival';$('briefing-boss').hidden=mode!=='boss';$('briefing-light').hidden=mode!=='light';$('briefing-levels').hidden=mode!=='levels';
   $('continue-level').hidden=true;$('select-levels').hidden=true;$('level-select').hidden=true;$('level-back').hidden=true;
   $('menu').hidden=false;
@@ -851,17 +937,6 @@ function returnToModeMenu(){
   $('text').textContent='Сначала посмотри, как играть в выбранном режиме.';
   showModeButtons();$('menu').hidden=false;
 }
-function showCharacterPicker(){
-  deathShake=0;
-  $('menu').classList.remove('end-menu');
-  $('head').textContent='Выбери персонажа';
-  $('text').textContent='Выбери персонажа и скин оружия, затем выбери режим игры.';$('text').hidden=false;
-  $('character-step').hidden=false;
-  $('weapon-step').hidden=true;
-  $('character-picker').hidden=false;$('mode-menu').hidden=true;$('mode-briefing').hidden=true;
-  $('continue-level').hidden=true;$('select-levels').hidden=true;$('level-select').hidden=true;$('level-back').hidden=true;
-  $('menu').hidden=false;
-}
 function showLevelSelect(){
   deathShake=0;
   $('menu').classList.remove('end-menu');
@@ -869,7 +944,7 @@ function showLevelSelect(){
   $('head').textContent='Выбери уровень';
   $('text').textContent=`Открыт уровень ${campaignUnlocked+1} из ${CAMPAIGN.length}. Чтобы открыть следующий, пройди предыдущий.`;$('text').hidden=false;
   $('go').hidden=true;$('boss-mode').hidden=true;$('levels-mode').hidden=true;$('light-mode').hidden=true;
-  $('character-picker').hidden=true;$('mode-menu').hidden=true;$('mode-briefing').hidden=true;
+  $('character-picker').hidden=true;$('mode-menu').hidden=true;$('mode-briefing').hidden=true;$('weapon-shop').hidden=true;
   $('continue-level').hidden=true;$('select-levels').hidden=true;$('level-select').hidden=false;$('level-back').hidden=false;
   refreshLevelSelect();
   $('menu').hidden=false;
@@ -1297,7 +1372,7 @@ function update(dt){
           q.hp-=damage;
           if(q.boss){hitstop=Math.max(hitstop,.035);screenShake=Math.max(screenShake,10)}
           audioSfx('hit');
-          if(q.hp<=0)registerKill(q.boss);
+          if(q.hp<=0)registerKill(q.boss,q);
         }
       }
     }
@@ -1385,6 +1460,28 @@ function gun(x,y,a,powered=false,cheat=false){
     g.strokeStyle='#fff0a0';g.lineWidth=1;g.stroke();
     rect('#70421d',8,3,7,9);rect('#f8df8b',10,-4,10,2);rect('#8d531e',23,-2,8,4);
     if(powered){rect('#fff8c2',25,-1,7,2);rect('#ff8c35',14,0,6,2)}
+  }else if(selectedWeaponSkin==='ruby'){
+    g.fillStyle=powered?'#ff8bd2':'#9e1745';g.beginPath();
+    g.moveTo(3,-4);g.lineTo(9,-8);g.lineTo(22,-7);g.lineTo(27,-4);g.lineTo(32,-3);
+    g.lineTo(32,2);g.lineTo(25,3);g.lineTo(21,7);g.lineTo(9,6);g.lineTo(4,2);g.closePath();g.fill();
+    g.strokeStyle='#ffc2df';g.lineWidth=1;g.stroke();
+    rect('#532033',8,3,7,9);rect('#ffd7e8',10,-4,10,2);rect('#e94f86',24,-2,8,4);
+    if(powered)rect('#fff2a1',13,-1,8,3)
+  }else if(selectedWeaponSkin==='forest'){
+    g.fillStyle=powered?'#c5ed76':'#356344';g.beginPath();
+    g.moveTo(3,-4);g.lineTo(9,-8);g.lineTo(22,-7);g.lineTo(27,-4);g.lineTo(32,-3);
+    g.lineTo(32,2);g.lineTo(25,3);g.lineTo(21,7);g.lineTo(9,6);g.lineTo(4,2);g.closePath();g.fill();
+    g.strokeStyle='#d5e7a5';g.lineWidth=1;g.stroke();
+    rect('#44372b',8,3,7,9);rect('#c2b17b',10,-4,10,2);rect('#799f49',24,-2,8,4);
+    if(powered)rect('#f3ff9b',13,-1,8,3)
+  }else if(selectedWeaponSkin==='plasma'){
+    g.shadowColor='#9b5bff';g.shadowBlur=powered?16:9;
+    g.fillStyle=powered?'#f2a5ff':'#45257a';g.beginPath();
+    g.moveTo(3,-4);g.lineTo(9,-8);g.lineTo(21,-7);g.lineTo(26,-3);g.lineTo(32,-2);
+    g.lineTo(30,3);g.lineTo(24,3);g.lineTo(20,7);g.lineTo(9,6);g.lineTo(4,2);g.closePath();g.fill();
+    g.shadowBlur=0;g.strokeStyle='#e7c9ff';g.lineWidth=1;g.stroke();
+    rect('#251843',8,3,7,9);rect('#bd8dff',10,-4,10,2);rect('#ff77ea',24,-2,8,4);
+    if(powered)rect('#fff4a8',13,-1,8,3)
   }else{
     rect(powered?'#8a4dff':'#15151a',4,-4,22,7);rect('#15151a',6,0,6,10);rect(powered?'#ffe45c':'#aaa',20,-6,4,3);
     if(powered){rect('#ffe45c',23,-1,4,2);rect('#ffe45c',23,2,4,2)}
@@ -1731,6 +1828,7 @@ function draw(){
     g.fillText(`КОМБО x${combo}`,VW/2,pigs.some(q=>q.boss)?112:(warn>0?118:76));
   }
   g.textAlign='right';g.fillText(`Уровень ${level()+1}    Время: ${fmt(time)}    Свиньи: ${kills}`,944,30);
+  g.fillStyle='#ffe45c';g.fillText(`Монеты: ${weaponCoins}`,944,56);
   const activeBoss=pigs.find(q=>q.boss);
   if(activeBoss&&activeBoss.superBoss){
     const barWidth=Math.min(420,VW-32),barX=(VW-barWidth)/2,barY=12,barColor=activeBoss.vulnerable?'#72ff9a':'#38eaff';
@@ -1785,16 +1883,10 @@ cv.addEventListener('pointerdown',e=>{
   e.preventDefault();
   const password=prompt('Введите пароль от читкода');
   const code=password===null?null:password.trim().toLowerCase();
-  if(code==='admingun'){oneShotActive=true;cheatUsed=true}
-  else if(code==='adminarmor'){adminArmorActive=true;cheatUsed=true}
-  else if(code==='admdanil'){bossRecordOverride=true;alert('Запись рекорда супербосса разрешена')}
-  else if(code==='adminlwl'){
-    adminStatsActive=!adminStatsActive;
-    refreshBossRecord();
-    refreshSurvivalRecord();
-    alert(adminStatsActive?'Статистика включена: выживание 9999 минут, супербосс 1 секунда':'Настоящая статистика восстановлена');
-  }
-  else if(password!==null)alert('Неверный пароль');
+  if(code===null)return;
+  const message=activateCheatCode(code);
+  if(message===false)alert('Неверный пароль');
+  else if(message)alert(message);
 });
 const moveStick=$('move-stick'),moveKnob=$('move-knob');
 const moveHitPadding={x:28,y:36};
@@ -1875,24 +1967,17 @@ document.querySelectorAll('.briefing-back').forEach(button=>button.onclick=retur
 document.querySelectorAll('[data-boss-difficulty]').forEach(button=>{
   button.onclick=()=>start('superboss',button.dataset.bossDifficulty);
 });
-function showWeaponPicker(){
-  $('head').textContent='Выбери скин оружия';
-  $('text').textContent='Выбери внешний вид своей пушки.';
-  $('character-step').hidden=true;
-  $('weapon-step').hidden=false;
-  $('character-picker').hidden=false;
-  $('mode-menu').hidden=true;
-  $('mode-briefing').hidden=true;
-  $('menu').hidden=false;
-}
-$('character-continue').onclick=showWeaponPicker;
-$('weapon-back').onclick=showCharacterPicker;
-$('weapon-continue').onclick=()=>{
+$('character-continue').onclick=()=>{
   $('head').textContent='Выбери режим';
   $('text').textContent='Выбери режим игры или открой список уровней.';
   showModeButtons();$('menu').hidden=false;
 };
-$('character-back').onclick=showCharacterPicker;
+$('shop-open').onclick=showWeaponShop;
+$('shop-back').onclick=()=>{
+  $('head').textContent='Выбери режим';
+  $('text').textContent='Выбери режим игры или открой список уровней.';
+  showModeButtons();$('menu').hidden=false;
+};
 $('continue-level').onclick=beginLevel;
 $('select-levels').onclick=showLevelSelect;
 $('level-back').onclick=()=>{showModeButtons();$('head').textContent='Выбери режим';$('text').textContent='Выбери режим игры или открой список уровней.';$('menu').hidden=false};
@@ -1903,31 +1988,66 @@ for(let i=0;i<CAMPAIGN.length;i++){
   $('level-select').append(button);
 }
 const characterButtons=[];
+function refreshCharacterPicker(){
+  $('character-select').replaceChildren();
+  characterButtons.length=0;
+  for(const character of CHARACTERS){
+    if(!ownedCharacters.has(character.id))continue;
+    const button=document.createElement('button');
+    button.type='button';button.setAttribute('aria-pressed',String(character.id===selectedCharacter));
+    const icon=document.createElement('span');icon.className='character-icon';icon.textContent=character.icon;
+    const name=document.createElement('span');name.textContent=character.name;
+    button.append(icon,name);
+    button.addEventListener('click',()=>{
+      selectedCharacter=character.id;
+      saveShopProgress();
+      refreshCharacterPicker();
+      refreshShop();
+    });
+    characterButtons.push(button);$('character-select').append(button);
+  }
+}
+refreshCharacterPicker();
 for(const character of CHARACTERS){
   const button=document.createElement('button');
-  button.type='button';button.setAttribute('aria-pressed',String(character.id===selectedCharacter));
-  const icon=document.createElement('span');icon.className='character-icon';icon.textContent=character.icon;
+  button.type='button';button.dataset.character=character.id;
+  const icon=document.createElement('span');icon.className='shop-icon';icon.textContent=character.icon;
   const name=document.createElement('span');name.textContent=character.name;
-  button.append(icon,name);
+  const action=document.createElement('span');action.className='shop-action';
+  button.append(icon,name,action);
   button.addEventListener('click',()=>{
-    selectedCharacter=character.id;
-    for(let i=0;i<characterButtons.length;i++)characterButtons[i].setAttribute('aria-pressed',String(CHARACTERS[i].id===selectedCharacter));
+    if(ownedCharacters.has(character.id))selectedCharacter=character.id;
+    else if(weaponCoins>=character.cost){
+      weaponCoins-=character.cost;
+      ownedCharacters.add(character.id);
+      selectedCharacter=character.id;
+    }else return;
+    saveShopProgress();
+    refreshCharacterPicker();
+    refreshShop();
   });
-  characterButtons.push(button);$('character-select').append(button);
+  $('shop-characters').append(button);
 }
-const weaponSkinButtons=[];
 for(const skin of WEAPON_SKINS){
   const button=document.createElement('button');
-  button.type='button';button.setAttribute('aria-pressed',String(skin.id===selectedWeaponSkin));
-  const icon=document.createElement('span');icon.className='character-icon';icon.textContent=skin.icon;
+  button.type='button';button.dataset.skin=skin.id;
+  const icon=document.createElement('span');icon.className='shop-icon';icon.textContent=skin.icon;
   const name=document.createElement('span');name.textContent=skin.name;
-  button.append(icon,name);
+  const action=document.createElement('span');action.className='shop-action';
+  button.append(icon,name,action);
   button.addEventListener('click',()=>{
-    selectedWeaponSkin=skin.id;
-    for(let i=0;i<weaponSkinButtons.length;i++)weaponSkinButtons[i].setAttribute('aria-pressed',String(WEAPON_SKINS[i].id===selectedWeaponSkin));
+    if(ownedWeaponSkins.has(skin.id))selectedWeaponSkin=skin.id;
+    else if(weaponCoins>=skin.cost){
+      weaponCoins-=skin.cost;
+      ownedWeaponSkins.add(skin.id);
+      selectedWeaponSkin=skin.id;
+    }else return;
+    saveShopProgress();
+    refreshShop();
   });
-  weaponSkinButtons.push(button);$('weapon-skin-select').append(button);
+  $('shop-skins').append(button);
 }
+refreshShop();
 
 const TARGET_FPS=120,FRAME_STEP=1/TARGET_FPS,FRAME_INTERVAL=1000/TARGET_FPS;
 let last=0,simulationAccumulator=0,renderAccumulator=0;
@@ -1946,7 +2066,7 @@ function loop(now){
   }
   requestAnimationFrame(loop);
 }
-reset();draw();requestAnimationFrame(loop);
+reset();showModeButtons();draw();requestAnimationFrame(loop);
 </script>
 </body>
 </html>
