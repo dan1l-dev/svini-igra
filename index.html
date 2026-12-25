@@ -15,19 +15,24 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden;overscroll-behavior:no
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--fg);font-family:"Russo One",system-ui,sans-serif;display:flex;align-items:center;justify-content:center;user-select:none;-webkit-user-select:none;-webkit-text-size-adjust:100%;touch-action:none}
 canvas{display:block;width:min(100vw,calc((100vh - 20px)*960/544));width:min(100vw,calc((100dvh - 20px)*960/544));height:auto;cursor:default}
-#menu{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:#0008;padding:12px}
+#menu{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:#0008;padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+#menu.end-menu{background:#0003}
+#menu.end-menu #card{width:min(430px,78vw);background:#f6ece4f2;padding:8px 14px;border-width:3px;box-shadow:0 10px 30px #0007}
+#menu.end-menu #card h1{font-size:clamp(18px,4vw,26px)}
+#menu.end-menu #card p{margin:6px 0;font-size:13px;line-height:1.35}
+#menu.end-menu #card #mode-menu>button{padding:7px 10px;margin-top:5px;font-size:12px}
 #menu[hidden]{display:none}
-#card{background:var(--bg);border:4px solid #d8232a;border-radius:18px;padding:14px 28px;text-align:center;max-height:100%;max-width:100%;overflow:hidden}
+#card{width:min(680px,100%);background:var(--bg);border:4px solid #d8232a;border-radius:18px;padding:clamp(10px,2vw,18px) clamp(14px,4vw,30px);text-align:center;max-height:calc(100dvh - 16px);max-width:100%;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#d8232a transparent}
 h1{margin:0;font-size:clamp(20px,5vw,32px);font-weight:400}
 p{margin:10px 0;line-height:1.6;font-size:15px}
 button{font:inherit;background:#d8232a;color:#fff;border:0;border-radius:10px;padding:12px 28px;cursor:pointer}
-#go,#boss-mode,#levels-mode,#continue-level,#select-levels,#level-back,#character-continue,#character-back,#weapon-back,#weapon-continue,#rematch{display:block;width:100%;margin-top:8px}
+#go,#boss-mode,#levels-mode,#light-mode,#continue-level,#select-levels,#level-back,#character-continue,#character-back,#weapon-back,#weapon-continue,#rematch{display:block;width:100%;margin-top:8px}
 #go[hidden],#boss-mode[hidden],#levels-mode[hidden],#continue-level[hidden],#select-levels[hidden],#level-back[hidden],#rematch[hidden],#character-picker[hidden],#mode-menu[hidden],#mode-briefing[hidden],#level-select[hidden],.briefing-panel[hidden]{display:none}
 #boss-mode{background:#542276;border:2px solid #ffd23f}
 #levels-mode,#continue-level,#select-levels,#character-continue{background:#225c48;border:2px solid #74e6a5}
 #character-back{background:#58413d;border:2px solid #a68b7c}
 #mode-briefing{text-align:left}
-#records-panel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:12px;padding:11px 8px;border-top:4px solid #111;border-bottom:4px solid #111;color:#111;text-align:center;font:12px/1.45 system-ui,sans-serif}
+#records-panel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:9px;padding:8px 6px;border-top:2px solid #111;border-bottom:2px solid #111;background:#ffffff52;color:#111;text-align:center;font:12px/1.3 system-ui,sans-serif}
 .record-column{min-width:0}
 .record-column+ .record-column{border-left:1px solid #ffd23f44}
 .record-column strong{display:block;margin-bottom:4px;color:#111;font:13px "Russo One",sans-serif}
@@ -58,9 +63,9 @@ button{font:inherit;background:#d8232a;color:#fff;border:0;border-radius:10px;pa
 #boss-difficulty-easy{background:#225c48;border:2px solid #74e6a5}
 #boss-difficulty-hard{background:#9a5424;border:2px solid #ffc45a}
 #boss-difficulty-impossible{background:#7d213e;border:2px solid #ff4d7d}
-#game-rules{margin-top:10px;text-align:left;font:12px/1.45 system-ui,sans-serif}
-#game-rules summary{padding:8px;border:1px solid #54708d;border-radius:8px;color:#43eaff;cursor:pointer;font:13px "Russo One",sans-serif;text-align:center}
-#game-rules .rules-content{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;max-height:none;overflow:visible;padding:4px 10px}
+#game-rules{margin-top:8px;text-align:left;font:12px/1.4 system-ui,sans-serif}
+#game-rules summary{padding:7px;border:1px solid #54708d;border-radius:8px;background:#ffffff30;color:#176074;cursor:pointer;font:13px "Russo One",sans-serif;text-align:center}
+#game-rules .rules-content{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;max-height:none;overflow:visible;padding:5px 8px}
 #game-rules p{margin:4px 0;font:inherit}
 #character-picker{margin:8px 0 14px}
 #character-picker strong{font-size:13px}
@@ -73,6 +78,7 @@ button{font:inherit;background:#d8232a;color:#fff;border:0;border-radius:10px;pa
 #character-continue.menu-next,#weapon-continue.menu-next{min-height:54px;padding:16px 30px;font-size:18px;box-shadow:0 6px 0 #8d283e,0 12px 24px #0005}
 #weapon-back.menu-back{padding:8px 12px;font-size:12px;background:#58413d;border:2px solid #a68b7c;box-shadow:none}
 #mode-menu>button{padding:9px 14px;margin-top:6px;font-size:13px}
+#light-mode{background:#397b5b;border-color:#a7f3c2}
 #audio-settings{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px;padding:8px;border-top:1px solid #1114;font:11px system-ui,sans-serif}
 #audio-settings label{display:flex;align-items:center;gap:6px;color:#111}
 #shots-volume{width:100px;accent-color:#d8232a}
@@ -81,7 +87,7 @@ button{font:inherit;background:#d8232a;color:#fff;border:0;border-radius:10px;pa
 #level-select button{padding:10px 8px;font-size:clamp(12px,2.4vw,16px)}
 #level-select button:disabled{background:#494252;color:#b9b3c2;cursor:not-allowed;opacity:.72}
 #pad{display:none}
-#game-actions{display:none;position:fixed;z-index:11;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));gap:6px}
+#game-actions{display:none;position:fixed;z-index:11;top:max(8px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));gap:5px}
 #game-actions button{width:52px;height:44px;padding:0;border:2px solid #ffffff99;border-radius:12px;background:#351d20dd;color:#fff;font-size:20px;touch-action:none}
 #game-actions button:disabled{opacity:.5}
 #pause-overlay{position:fixed;z-index:15;inset:0;display:flex;align-items:center;justify-content:center;background:#0008;color:#fff;font:clamp(28px,7vw,58px) "Russo One",sans-serif;pointer-events:none}
@@ -89,6 +95,24 @@ button{font:inherit;background:#d8232a;color:#fff;border:0;border-radius:10px;pa
 #pc-dash{display:none;position:fixed;z-index:10;right:16px;bottom:16px;padding:10px 16px;border:2px solid #ffffff99;border-radius:12px;background:#351d20dd;color:#fff;font-size:14px;touch-action:manipulation}
 #pc-dash:disabled{opacity:.55;cursor:default}
 #rotate{display:none}
+@media (orientation:landscape) and (max-height:620px){
+  #menu{padding:5px}
+  #card{max-height:calc(100dvh - 10px);padding:7px 16px}
+  #text{margin:5px 0;font-size:13px;line-height:1.3}
+  #mode-briefing .briefing-steps{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:6px 0}
+  #mode-briefing .briefing-step{min-height:82px;padding:5px;gap:2px}
+  #mode-briefing .briefing-icon{font-size:25px}
+  #mode-briefing .briefing-step span:last-child{font-size:10px;line-height:1.15}
+  .boss-difficulty-grid{gap:5px;margin-top:6px}
+  .boss-difficulty-grid button{min-height:56px;padding:4px}
+  .difficulty-prompt{margin:4px 0 2px;padding:5px;font-size:13px}
+  #game-rules .rules-content{gap:4px;padding:4px 6px}
+}
+@media (pointer:coarse) and (orientation:landscape){
+  #game-actions button{width:46px;height:38px;font-size:18px}
+  #pad{bottom:max(8px,env(safe-area-inset-bottom))}
+  #pad button{width:clamp(58px,10vmin,76px);height:clamp(58px,10vmin,76px)}
+}
 @media (pointer:fine){#pc-dash{display:block}#game-actions{display:flex}}
 @media (pointer:coarse){
   body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
@@ -237,6 +261,7 @@ button{font:inherit;background:#d8232a;color:#fff;border:0;border-radius:10px;pa
 <button id="go">Выживание</button>
 <button id="boss-mode">Битва с супербоссом</button>
 <button id="levels-mode">Уровни: 20</button>
+<button id="light-mode">Лёгкий бесконечный</button>
 <button id="character-back" type="button">Выбрать персонажа</button>
 <button id="rematch" type="button" hidden>⚔ Быстрый реванш</button>
 <div id="records-panel" aria-label="Рекорды игры">
@@ -287,6 +312,15 @@ button{font:inherit;background:#d8232a;color:#fff;border:0;border-radius:10px;pa
 </div>
 <div class="briefing-actions"><button class="briefing-back" type="button">Назад к режимам</button></div>
 </section>
+<section id="briefing-light" class="briefing-panel" hidden>
+<div class="briefing-steps">
+<div class="briefing-step"><span class="briefing-icon" aria-hidden="true">🌿</span><strong>СПОКОЙНЫЙ ТЕМП</strong><span>Свиньи появляются реже, а сложность растёт мягче.</span></div>
+<div class="briefing-step"><span class="briefing-icon" aria-hidden="true">❤️</span><strong>БОЛЬШЕ ПОДДЕРЖКИ</strong><span>Бонусы лечения появляются чаще.</span></div>
+<div class="briefing-step"><span class="briefing-icon" aria-hidden="true">🎵</span><strong>БЕЗ РЕКОРДА</strong><span>Расслабляющий режим не меняет статистику.</span></div>
+</div>
+<p>Играй без давления и наслаждайся аркадным фоном. В конце будет указано, что рекорд не записан.</p>
+<div class="briefing-actions"><button id="briefing-light-start" type="button" data-default-action>Начать лёгкий бесконечный</button><button class="briefing-back" type="button">Назад к режимам</button></div>
+</section>
 <section id="briefing-levels" class="briefing-panel" hidden>
 <div class="briefing-steps">
 <div class="briefing-step"><span class="briefing-icon" aria-hidden="true">📖</span><strong>ЧИТАЙ ЗАДАЧУ</strong><span>Перед каждым уровнем показано, что нужно сделать.</span></div>
@@ -317,6 +351,7 @@ button{font:inherit;background:#d8232a;color:#fff;border:0;border-radius:10px;pa
 <div id="rotate"><div><div class="rotate-icon" aria-hidden="true">⟳</div><strong>Переверни телефон</strong><span>Поверни экран в альбомную ориентацию для удобной игры</span></div></div>
 <div id="pause-overlay" hidden>ПАУЗА</div>
 <audio id="boss-music" src="sieben-tage-lang.mp3" type="audio/mpeg" preload="auto" loop></audio>
+<audio id="bg-music" src="moodmode-8-bit-arcade-mode-158814.mp3" type="audio/mpeg" preload="auto" loop></audio>
 <script>
 const $=id=>document.getElementById(id),cv=$('c'),g=cv.getContext('2d'),pcDash=$('pc-dash');
 const T=32,W=48,H=17,VW=960,G=1800,BOSS_BLAST_RADIUS=180,REGULAR_BOSS_BLAST_RADIUS=107;
@@ -360,16 +395,19 @@ const SUPERBOSS_CYCLE=15,SUPERBOSS_WINDOW=1.2,SUPERBOSS_REPAIR=.65;
 const SUPERBOSS_PLAYER_DAMAGE=1.15;
 
 class SoundManager{
-  constructor(){this.storageKey='pizza-pig-sound-settings-v1';this.settings={master:.46,music:.58,sfx:.8,shots:.7,muted:false};this.load()}
-  load(){try{const saved=JSON.parse(localStorage.getItem(this.storageKey)||'null');if(saved&&typeof saved==='object')for(const key of Object.keys(this.settings))if(typeof saved[key]===typeof this.settings[key])this.settings[key]=saved[key]}catch(error){}}
+  constructor(){this.storageKey='pizza-pig-sound-settings-v1';this.settings={master:.46,music:.34,sfx:.8,shots:.7,muted:false};this.load()}
+  load(){try{const saved=JSON.parse(localStorage.getItem(this.storageKey)||'null');if(saved&&typeof saved==='object')for(const key of Object.keys(this.settings)){const value=saved[key];if(key==='muted'?typeof value==='boolean':Number.isFinite(value))this.settings[key]=value}}catch(error){}}
   save(){try{localStorage.setItem(this.storageKey,JSON.stringify({version:1,...this.settings}))}catch(error){}}
-  setChannel(channel,value){this.settings[channel]=Math.max(0,Math.min(1,Number(value)||0));this.save()}
+  setChannel(channel,value){const number=Number(value);if(!Number.isFinite(number))return;this.settings[channel]=Math.max(0,Math.min(1,number));this.save()}
   toggleMute(){this.settings.muted=!this.settings.muted;this.save();return this.settings.muted}
   volume(channel){return this.settings.muted?0:(this.settings[channel]??1)}
 }
 const soundManager=new SoundManager();
+const SHOT_SFX=new Set(['playerShot','adminGun','bossShot','superShot','neonBomb','superBomb']);
+const PLAYER_SHOT_SFX=new Set(['playerShot','adminGun']);
 const bossMusic=$('boss-music');
-const audio={context:null,master:null,channels:null,musicSource:null,channel:'sfx',ambientTimer:null,step:0,walkTimer:0,playerShotStamp:0,enemyShotStamp:0,voiceCount:0,maxVoices:32,enabled:true,theme:'arcade'};
+const bgMusic=$('bg-music');
+const audio={context:null,master:null,channels:null,musicSource:null,bgMusicSource:null,channel:'sfx',ambientTimer:null,step:0,walkTimer:0,playerShotStamp:0,enemyShotStamp:0,voiceCount:0,maxVoices:32,enabled:true,theme:'arcade'};
 function audioInit(){
   if(audio.context){if(audio.context.state==='suspended')audio.context.resume();return audio.context}
   const AudioContextClass=window.AudioContext||window.webkitAudioContext;
@@ -378,7 +416,8 @@ function audioInit(){
   audio.channels={music:audio.context.createGain(),sfx:audio.context.createGain(),shots:audio.context.createGain()};
   audio.channels.music.gain.value=soundManager.volume('music');audio.channels.sfx.gain.value=soundManager.volume('sfx');audio.channels.shots.gain.value=soundManager.volume('shots');
   for(const channel of Object.values(audio.channels))channel.connect(audio.master);
-  audio.musicSource=audio.context.createMediaElementSource(bossMusic);audio.musicSource.connect(audio.channels.music);applySoundSettings();
+  audio.musicSource=audio.context.createMediaElementSource(bossMusic);audio.musicSource.connect(audio.channels.music);
+  audio.bgMusicSource=audio.context.createMediaElementSource(bgMusic);audio.bgMusicSource.connect(audio.channels.music);applySoundSettings();
   const compressor=audio.context.createDynamicsCompressor();compressor.threshold.value=-22;compressor.knee.value=18;compressor.ratio.value=7;compressor.attack.value=.003;compressor.release.value=.2;
   audio.master.connect(compressor);compressor.connect(audio.context.destination);return audio.context;
 }
@@ -415,8 +454,8 @@ function audioSfxRaw(name){
   if(name==='start'){audioTone(220,.12,'sine',.045,440);audioTone(330,.18,'triangle',.03,660);audioTone(660,.24,'triangle',.02,990);return}
   if(name==='hit'){audioTone(180,.035,'triangle',.012,110);return}
   if(name==='playerShot'){audioNoise(.045,.022,1800);audioTone(210,.055,'square',.018,120);return}
-  if(name==='dash'){audioNoise(.16,.028,3200);audioTone(90,.18,'triangle',.025,650);return}
-  if(name==='pickup'){audioTone(440,.12,'triangle',.06,660);audioTone(660,.16,'triangle',.045,880);audioTone(880,.2,'sine',.025,1100);return}
+  if(name==='dash'){audioNoise(.14,.020,3000);audioTone(90,.16,'triangle',.018,650);return}
+  if(name==='pickup'){audioTone(440,.1,'triangle',.045,660);audioTone(660,.13,'triangle',.03,880);audioTone(880,.16,'sine',.018,1100);return}
   if(name==='bossKill'){audioTone(180,.7,'sawtooth',.06,45);audioNoise(.45,.04,500);audioTone(360,.55,'triangle',.035,72);return}
   if(name==='gameover'){audioTone(180,.8,'sawtooth',.06,45);audioTone(65,.9,'triangle',.035,35);return}
   if(name==='adminGun'){audioNoise(.28,.075,4200);audioTone(48,.45,'sawtooth',.06,26);audioTone(720,.3,'square',.035,180);audioTone(1400,.2,'triangle',.025,520);return}
@@ -425,18 +464,17 @@ function audioSfxRaw(name){
   if(name==='neonBomb'){audioTone(85,2,'sawtooth',.045,42);audioTone(260,2,'triangle',.025,45);audioNoise(2,.025,500);return}
   if(name==='superBomb'){audioTone(38,3,'sawtooth',.075,1500);audioTone(880,3,'square',.03,42);audioTone(1460,2.4,'triangle',.025,120);audioNoise(3,.065,2100);return}
   if(name==='helmetBreak'){audioNoise(.35,.05,4200);audioTone(920,.4,'square',.03,180);audioTone(1450,.22,'triangle',.025,300);return}
-  if(name==='foot'){audioNoise(.035,.006,180);return}
-  if(name==='jump'){audioTone(150,.09,'triangle',.012,290);return}
+  if(name==='foot'){audioNoise(.022,.004,180);return}
+  if(name==='jump'){audioTone(150,.065,'triangle',.008,290);return}
 }
 function audioSfx(name){
-  const shotNames=new Set(['playerShot','adminGun','bossShot','superShot','neonBomb','superBomb']);
   const now=performance.now();
-  const playerShot=name==='playerShot'||name==='adminGun',enemyShot=shotNames.has(name)&&!playerShot;
+  const playerShot=PLAYER_SHOT_SFX.has(name),enemyShot=SHOT_SFX.has(name)&&!playerShot;
   if(playerShot&&now-audio.playerShotStamp<90)return;
   if(enemyShot&&now-audio.enemyShotStamp<90)return;
   if(playerShot)audio.playerShotStamp=now;
   if(enemyShot)audio.enemyShotStamp=now;
-  const previous=audio.channel;audio.channel=shotNames.has(name)?'shots':'sfx';
+  const previous=audio.channel;audio.channel=SHOT_SFX.has(name)?'shots':'sfx';
   audioSfxRaw(name);
   audio.channel=previous;
 }
@@ -453,15 +491,17 @@ function audioAmbientStep(){
 function audioStart(){
   audioInit();
   applySoundSettings();
-  if(audio.theme==='superboss'){
-    bossMusic.currentTime=0;
-    bossMusic.play().catch(error=>console.warn('Boss music needs a user gesture.',error));
-  }
+  const active=audio.theme==='superboss'?bossMusic:bgMusic;
+  const inactive=audio.theme==='superboss'?bgMusic:bossMusic;
+  inactive.pause();
+  active.play().catch(error=>console.warn('Music needs a user gesture.',error));
 }
 function audioStop(){
   if(audio.ambientTimer){clearInterval(audio.ambientTimer);audio.ambientTimer=null}
   bossMusic.pause();
   bossMusic.currentTime=0;
+  bgMusic.pause();
+  bgMusic.currentTime=0;
 }
 function audioSetTheme(theme){
   audio.theme=theme;
@@ -476,6 +516,9 @@ const SUPERBOSS_DIFFICULTIES={
 const survivalRamp=()=>Math.max(0,Math.min(1,(time-SURVIVAL_EASY_TIME)/(SURVIVAL_PEAK_TIME-SURVIVAL_EASY_TIME)));
 const survivalPigLimit=()=>2+Math.floor(survivalRamp()*12);
 const survivalSpawnInterval=()=>4.5-survivalRamp()*3.9;
+const lightRamp=()=>Math.max(0,Math.min(.55,(time-30)/240));
+const lightPigLimit=()=>1+Math.floor(lightRamp()*5);
+const lightSpawnInterval=()=>6-lightRamp()*2.5;
 const survivalLevel=()=>Math.floor(survivalRamp()*Math.floor(SURVIVAL_PEAK_TIME/LEVEL_EVERY));
 const CAMPAIGN=[
   {title:'Коробка без адреса',story:'Первый бой начинается во дворе.',goal:5,objective:'Победи 5 свиней.',outro:'Открыт следующий уровень.'},
@@ -568,8 +611,8 @@ function saveCampaignProgress(){
   }
   catch(error){console.error('Не удалось сохранить прогресс кампании.',error)}
 }
-let p,pigs,shots,bits,explosions,pickups,pickupSpots,time,kills,bosses,spawn,nextBoss,nextHeart,nextNuke,nextArmor,nextWeapon,nextBoots,nextMagnet,nextPigPower,armorUntil,weaponUntil,bootsUntil,magnetUntil,dashTime,dashCooldown,dashDir,combo,comboTimer,pigPowerLevel,powerWarn,oneShotActive,adminArmorActive,cheatUsed,warn,hurt,cam,gameMode='survival',campaignStage=0,campaignStartStage=0,campaignKills=0,campaignBossSpawned=false,campaignUnlocked=loadCampaignProgress(),run=false,paused=false,hitstop=0,screenShake=0,damageFlash=0;
-const level=()=>gameMode==='levels'?campaignStage:gameMode==='survival'?survivalLevel():Math.floor(time/LEVEL_EVERY);
+let p,pigs,shots,bits,explosions,pickups,pickupSpots,time,kills,bosses,spawn,nextBoss,nextHeart,nextNuke,nextArmor,nextWeapon,nextBoots,nextMagnet,nextPigPower,armorUntil,weaponUntil,bootsUntil,magnetUntil,dashTime,dashCooldown,dashDir,combo,comboTimer,pigPowerLevel,powerWarn,oneShotActive,adminArmorActive,cheatUsed,warn,hurt,cam,gameMode='survival',campaignStage=0,campaignStartStage=0,campaignKills=0,campaignBossSpawned=false,campaignUnlocked=loadCampaignProgress(),run=false,paused=false,hitstop=0,screenShake=0,deathShake=0,damageFlash=0;
+const level=()=>gameMode==='levels'?campaignStage:(gameMode==='survival'||gameMode==='light')?survivalLevel():Math.floor(time/LEVEL_EVERY);
 const superPhase=q=>q.hp>q.max*2/3?1:q.hp>q.max/3?2:3;
 
 const tile=(x,y)=>y<0?0:(map[y/T|0]||[])[x/T|0]??1;
@@ -592,14 +635,15 @@ const lava=e=>tile(e.x+e.w/2,e.y+e.h)===2;
 const gy=e=>e===p?e.y+e.h*.75:e.y+e.h-(e.drawH||e.h)*.4;
 const fmt=s=>`${s/60|0} мин ${s%60|0} сек`;
 function targetBossAttack(q){q.attackTarget=p.x+p.w/2;q.attackTargetY=p.y+p.h/2}
-function burst(x,y,c,n){while(n--)bits.push({x,y,vx:(Math.random()-.5)*300,vy:-Math.random()*300,t:.6,c})}
+function burst(x,y,c,n){while(n--)bits.push({x,y,vx:(Math.random()-.5)*300,vy:-Math.random()*300,t:.5,c})}
 function addExplosion(x,y){
   explosions.push({x,y,life:.42,maxLife:.42});
-  burst(x,y,'#45fff2',24);burst(x,y,'#ff43ef',24);burst(x,y,'#fff',12);
+  burst(x,y,'#45fff2',18);burst(x,y,'#ff43ef',18);burst(x,y,'#fff',8);
 }
 function damage(d,lavaDamage=false){
   if(!lavaDamage&&(dashTime>0||adminArmorActive))return;
-  p.hp-=lavaDamage?d:armorUntil>time?Math.max(1,Math.ceil(d*.4)):d;hurt=.15;damageFlash=.12;screenShake=Math.max(screenShake,lavaDamage?5:8);
+  const amount=lavaDamage?d:armorUntil>time?Math.max(1,Math.ceil(d*.4)):d;
+  p.hp-=gameMode==='light'&&!lavaDamage?Math.max(1,Math.ceil(amount*.8)):amount;hurt=.15;damageFlash=.12;screenShake=Math.max(screenShake,lavaDamage?5:8);
 }
 function registerKill(boss){
   kills++;if(boss)bosses++;
@@ -693,8 +737,9 @@ function addSuperBoss(difficulty='easy'){
   boss.attackTimer=(campaign?2.3:2.5)/boss.explosionFrequency;targetBossAttack(boss);boss.slamHit=false;
 }
 function showModeButtons(){
+  audioStop();
   $('text').hidden=false;
-  $('go').hidden=false;$('boss-mode').hidden=false;$('levels-mode').hidden=false;
+  $('go').hidden=false;$('boss-mode').hidden=false;$('levels-mode').hidden=false;$('light-mode').hidden=false;
   $('rematch').hidden=true;
   $('character-picker').hidden=true;$('mode-menu').hidden=false;$('mode-briefing').hidden=true;
   $('continue-level').hidden=true;$('select-levels').hidden=true;$('level-select').hidden=true;$('level-back').hidden=true;
@@ -703,15 +748,19 @@ function showModeButtons(){
   refreshSurvivalRecord();
 }
 function showModeBriefing(mode){
+  deathShake=0;
+  $('menu').classList.remove('end-menu');
+  audioStop();
   const briefing={
     survival:['Выживание: как играть','Продержись как можно дольше. Свиней становится больше и они усиливаются постепенно.'],
     boss:['Битва с супербоссом: как победить','Изучи три сигнала босса, затем выбери сложность битвы.'],
+    light:['Лёгкий бесконечный: как играть','Расслабляющий режим с мягким темпом. Здесь рекорды не записываются.'],
     levels:['Уровни: как проходить','Пройди 20 уровней по порядку, выполняя цель каждого уровня.']
   }[mode];
   if(!briefing)return;
   $('head').textContent=briefing[0];$('text').textContent=briefing[1];$('text').hidden=true;
   $('character-picker').hidden=true;$('mode-menu').hidden=true;$('mode-briefing').hidden=false;
-  $('briefing-survival').hidden=mode!=='survival';$('briefing-boss').hidden=mode!=='boss';$('briefing-levels').hidden=mode!=='levels';
+  $('briefing-survival').hidden=mode!=='survival';$('briefing-boss').hidden=mode!=='boss';$('briefing-light').hidden=mode!=='light';$('briefing-levels').hidden=mode!=='levels';
   $('continue-level').hidden=true;$('select-levels').hidden=true;$('level-select').hidden=true;$('level-back').hidden=true;
   $('menu').hidden=false;
 }
@@ -721,6 +770,8 @@ function returnToModeMenu(){
   showModeButtons();$('menu').hidden=false;
 }
 function showCharacterPicker(){
+  deathShake=0;
+  $('menu').classList.remove('end-menu');
   $('head').textContent='Выбери персонажа';
   $('text').textContent='Выбери персонажа и скин оружия, затем выбери режим игры.';$('text').hidden=false;
   $('character-step').hidden=false;
@@ -730,9 +781,12 @@ function showCharacterPicker(){
   $('menu').hidden=false;
 }
 function showLevelSelect(){
+  deathShake=0;
+  $('menu').classList.remove('end-menu');
+  audioStop();
   $('head').textContent='Выбери уровень';
   $('text').textContent=`Открыт уровень ${campaignUnlocked+1} из ${CAMPAIGN.length}. Чтобы открыть следующий, пройди предыдущий.`;$('text').hidden=false;
-  $('go').hidden=true;$('boss-mode').hidden=true;$('levels-mode').hidden=true;
+  $('go').hidden=true;$('boss-mode').hidden=true;$('levels-mode').hidden=true;$('light-mode').hidden=true;
   $('character-picker').hidden=true;$('mode-menu').hidden=true;$('mode-briefing').hidden=true;
   $('continue-level').hidden=true;$('select-levels').hidden=true;$('level-select').hidden=false;$('level-back').hidden=false;
   refreshLevelSelect();
@@ -751,10 +805,11 @@ function selectCampaignLevel(index){
   reset('levels');campaignStage=campaignStartStage=index;showCampaignIntro();
 }
 function showCampaignIntro(previous=''){
+  audioStop();
   const mission=CAMPAIGN[campaignStage];
   $('head').textContent=`Уровень ${campaignStage+1}/20 — ${mission.title}`;
   $('text').innerHTML=`${previous?`${previous}<br><br>`:''}<b>Задача:</b> ${mission.objective}`;$('text').hidden=false;
-  $('go').hidden=true;$('boss-mode').hidden=true;$('levels-mode').hidden=true;$('continue-level').hidden=false;
+  $('go').hidden=true;$('boss-mode').hidden=true;$('levels-mode').hidden=true;$('light-mode').hidden=true;$('continue-level').hidden=false;
   $('character-picker').hidden=true;$('mode-menu').hidden=true;$('mode-briefing').hidden=true;
   $('select-levels').hidden=false;$('level-select').hidden=true;$('level-back').hidden=true;
   $('continue-level').textContent=`Начать уровень ${campaignStage+1}`;
@@ -797,10 +852,10 @@ function completeCampaignLevel(){
   showCampaignIntro(completed.outro);
 }
 function reset(mode='survival',bossDifficulty='easy'){
-  gameMode=mode;run=false;paused=false;currentBossDifficulty=bossDifficulty;bossRecordOverride=false;
+  gameMode=mode;run=false;paused=false;deathShake=0;currentBossDifficulty=bossDifficulty;bossRecordOverride=false;
   audioSetTheme(mode==='superboss'?'superboss':'arcade');
   p={x:29*T,y:12*T,w:22,h:44,vx:0,vy:0,hp:100,cd:0,dir:1,aim:0,target:null};
-  pigs=[];shots=[];bits=[];explosions=[];pickups=[];pickupSpots=[];time=kills=hurt=bosses=warn=powerWarn=0;spawn=mode==='survival'?4.5:1;nextBoss=mode==='survival'?SURVIVAL_EASY_TIME+BOSS_EVERY:BOSS_EVERY;nextHeart=mode==='superboss'?8:10;nextNuke=30;nextArmor=mode==='superboss'?15:20;nextWeapon=mode==='superboss'?18:25;nextBoots=mode==='superboss'?25:35;nextMagnet=45;nextPigPower=mode==='survival'?SURVIVAL_EASY_TIME+10:20;pigPowerLevel=0;campaignStage=campaignStartStage=campaignKills=0;campaignBossSpawned=false;armorUntil=weaponUntil=bootsUntil=magnetUntil=0;dashTime=dashCooldown=combo=comboTimer=0;dashDir=1;oneShotActive=adminArmorActive=cheatUsed=false;cam=p.x-VW/2;
+  pigs=[];shots=[];bits=[];explosions=[];pickups=[];pickupSpots=[];time=kills=hurt=bosses=warn=powerWarn=0;spawn=mode==='survival'?4.5:mode==='light'?6:1;nextBoss=mode==='survival'?SURVIVAL_EASY_TIME+BOSS_EVERY:Infinity;nextHeart=mode==='superboss'?8:mode==='light'?7:10;nextNuke=30;nextArmor=mode==='superboss'?15:mode==='light'?14:20;nextWeapon=mode==='superboss'?18:mode==='light'?20:25;nextBoots=mode==='superboss'?25:mode==='light'?28:35;nextMagnet=45;nextPigPower=mode==='survival'?SURVIVAL_EASY_TIME+10:mode==='light'?90:20;pigPowerLevel=0;campaignStage=campaignStartStage=campaignKills=0;campaignBossSpawned=false;armorUntil=weaponUntil=bootsUntil=magnetUntil=0;dashTime=dashCooldown=combo=comboTimer=0;dashDir=1;oneShotActive=adminArmorActive=cheatUsed=false;cam=p.x-VW/2;
   setSkyTheme();
   if(mode==='superboss')addSuperBoss(bossDifficulty);
 }
@@ -819,6 +874,7 @@ function restartCurrentGame(){
 }
 function start(mode='survival',bossDifficulty='easy'){
   reset(mode,bossDifficulty);
+  $('menu').classList.remove('end-menu');
   $('pause-overlay').hidden=true;
   audioStart();
   audioSfx('start');
@@ -826,13 +882,13 @@ function start(mode='survival',bossDifficulty='easy'){
   run=true;$('menu').hidden=true;$('go').blur();focus();
 }
 function end(won=false){
-  run=false;
+  run=false;paused=false;hitstop=screenShake=0;deathShake=won?0:18;damageFlash=won?0:.06;hurt=won?hurt:Math.max(hurt,.08);$('pause-overlay').hidden=true;
   audioStop();
   audioSfx(won?'bossKill':'gameover');
-  const bossMode=gameMode==='superboss',levelsMode=gameMode==='levels';
+  const bossMode=gameMode==='superboss',levelsMode=gameMode==='levels',lightMode=gameMode==='light';
   $('head').textContent=bossMode?(won?'СУПЕРБОСС ПОВЕРЖЕН!':'ПОРАЖЕНИЕ!'):levelsMode?'МИССИЯ ПРОВАЛЕНА':'тебя убили!';
   const remainingBoss=pigs.find(q=>q.superBoss||q.boss),remainingPercent=remainingBoss?Math.max(0,Math.round(remainingBoss.hp/remainingBoss.max*100)):0;
-  let result=bossMode?`${won?'Победа! Супербосс повержен.':'Супербосс оказался сильнее.'}<br>Время битвы: ${fmt(time)}${!won?`<br>Осталось HP босса: ${remainingPercent}%`:''}`:levelsMode?`Уровни остановлены на уровне ${campaignStage+1}/20: ${CAMPAIGN[campaignStage].title}<br>Свиней побеждено: ${kills}`:`Ты продержался: ${fmt(time)}<br>Свиней убито: ${kills}<br>Из них боссов: ${bosses}`;
+  let result=bossMode?`${won?'Победа! Супербосс повержен.':'Супербосс оказался сильнее.'}<br>Время битвы: ${fmt(time)}${!won?`<br>Осталось HP босса: ${remainingPercent}%`:''}`:levelsMode?`Уровни остановлены на уровне ${campaignStage+1}/20: ${CAMPAIGN[campaignStage].title}<br>Свиней побеждено: ${kills}`:lightMode?`Расслабляющий режим<br>Ты продержался: ${fmt(time)}<br>Свиней убито: ${kills}`:`Ты продержался: ${fmt(time)}<br>Свиней убито: ${kills}<br>Из них боссов: ${bosses}`;
   if(bossMode&&won){
     const canRecord=!cheatUsed||bossRecordOverride;
     if(canRecord){
@@ -840,6 +896,7 @@ function end(won=false){
       result+=saved?'<br>Рекорд супербосса записан!': '<br>Рекорд не улучшен.';
     }else result+='<br>Использован чит-код — рекорд не записан';
   }else if(cheatUsed)result+=bossMode||levelsMode?'<br>Использован чит-код':'<br>Использован чит-код — рекорд не записан';
+  else if(lightMode)result+='<br>Расслабляющий режим — рекорд не записан.';
   else if(!bossMode&&!levelsMode){
     const best=saveSurvivalBest(time);
     result+=`<br>Лучшее время: ${fmt(best)}`;
@@ -847,6 +904,7 @@ function end(won=false){
   $('text').innerHTML=result;
   showModeButtons();
   if(bossMode&&!won){$('rematch').hidden=false;$('rematch').onclick=()=>start('superboss',currentBossDifficulty)}
+  $('menu').classList.add('end-menu');
   $('menu').hidden=false;
 }
 
@@ -984,7 +1042,11 @@ function update(dt){
     for(const q of pigs){q.dmg+=2;q.fireRate=Math.max(.35,(q.fireRate||1)*.82);q.cd*=.82}
   }
   if(gameMode==='survival'&&pigPowerLevel>=SURVIVAL_MAX_PIG_POWER)nextPigPower=Infinity;
-  if(time>=nextHeart){addPickup('heart');nextHeart+=gameMode==='levels'?8:gameMode==='superboss'?8:10}
+  while(gameMode==='light'&&time>=nextPigPower&&pigPowerLevel<3){
+    pigPowerLevel++;nextPigPower+=45;powerWarn=1.5;
+    for(const q of pigs){q.dmg+=1;q.fireRate=Math.max(.6,(q.fireRate||1)*.93);q.cd*=.93}
+  }
+  if(time>=nextHeart){addPickup('heart');nextHeart+=gameMode==='levels'?8:gameMode==='superboss'?8:gameMode==='light'?7:10}
   if(time>=nextNuke){if(gameMode!=='superboss')addPickup('nuke');nextNuke+=30}
   if(time>=nextArmor){addPickup('armor');nextArmor+=gameMode==='levels'?16:gameMode==='superboss'?15:20}
   if(time>=nextWeapon){addPickup('weapon');nextWeapon+=gameMode==='levels'?18:gameMode==='superboss'?18:25}
@@ -1032,8 +1094,9 @@ function update(dt){
 
   if((spawn-=dt)<=0){
     if(gameMode==='survival'&&pigs.filter(q=>!q.boss).length<survivalPigLimit())addPig();
+    else if(gameMode==='light'&&pigs.filter(q=>!q.boss).length<lightPigLimit())addPig();
     else if(gameMode==='levels'&&CAMPAIGN[campaignStage].boss!=='super'&&pigs.filter(q=>!q.boss).length<2+Math.floor(campaignStage/3))addPig();
-    spawn=gameMode==='levels'?Math.max(.62,1.8-campaignStage*.12):gameMode==='survival'?survivalSpawnInterval():Math.max(.6,2.5-time/60);
+    spawn=gameMode==='levels'?Math.max(.62,1.8-campaignStage*.12):gameMode==='survival'?survivalSpawnInterval():gameMode==='light'?lightSpawnInterval():Math.max(.6,2.5-time/60);
   }
   warn-=dt;
   if(gameMode==='levels'&&!campaignBossSpawned&&time>=nextBoss){
@@ -1479,7 +1542,7 @@ function draw(){
   $('game-pause').disabled=!run;
   $('game-restart').disabled=!run;
   rect(sky,0,0,VW,544);
-  const shake=screenShake?((Math.random()-.5)*screenShake):0,shakeY=screenShake?((Math.random()-.5)*screenShake):0;
+  const totalShake=screenShake+deathShake,shake=totalShake?((Math.random()-.5)*totalShake):0,shakeY=totalShake?((Math.random()-.5)*totalShake):0;
   g.save();g.translate(-cam+shake,shakeY);
   const t=performance.now()/300;
   for(let j=0;j<H;j++)for(let i=0;i<W;i++){
@@ -1500,10 +1563,10 @@ function draw(){
   }
   for(const q of pigs)if(q.boss&&['warning','slam'].includes(q.attackState)){
     const warning=q.attackState==='warning',maxRadius=q.superBoss?BOSS_BLAST_RADIUS:REGULAR_BOSS_BLAST_RADIUS,slamDuration=q.superBoss?q.slamDuration:.72,radius=warning?maxRadius:38+(1-Math.max(0,q.attackTimer)/slamDuration)*(maxRadius-38);
-    g.save();g.globalAlpha=warning ? .55 : .82;g.shadowColor=warning?'#57f4ff':'#ff35ee';g.shadowBlur=warning?12:28;
+    g.save();g.globalAlpha=warning ? .68 : .86;g.shadowColor=warning?'#57f4ff':'#ff35ee';g.shadowBlur=warning?14:24;
     g.fillStyle=warning?'rgba(87,244,255,.07)':'rgba(255,53,238,.18)';
     g.beginPath();g.arc(q.attackTarget,q.attackTargetY,radius,0,Math.PI*2);g.fill();
-    g.strokeStyle=warning?'#57f4ff':'#ff35ee';g.lineWidth=warning?3:7;
+    g.strokeStyle=warning?'#b8ffff':'#ff74f4';g.lineWidth=warning?4:6;
     g.beginPath();g.arc(q.attackTarget,q.attackTargetY,radius,0,Math.PI*2);g.stroke();
     if(!warning){
       g.strokeStyle='#73faff';g.lineWidth=3;g.beginPath();g.arc(q.attackTarget,q.attackTargetY,radius*.62,0,Math.PI*2);g.stroke();
@@ -1555,15 +1618,15 @@ function draw(){
   g.fillText(cheatUsed?'ЧИТ АКТИВЕН':'ЧИТКОД',cheatButton.x+cheatButton.w/2,cheatButton.y+17);
   if(combo>1&&comboTimer>0){
     g.textAlign='center';g.font='24px "Russo One",sans-serif';g.fillStyle='#ffe45c';
-    g.fillText(`КОМБО x${combo}`,VW/2,warn>0?118:76);
+    g.fillText(`КОМБО x${combo}`,VW/2,pigs.some(q=>q.boss)?112:(warn>0?118:76));
   }
   g.textAlign='right';g.fillText(`Уровень ${level()+1}    Время: ${fmt(time)}    Свиньи: ${kills}`,944,30);
   const activeBoss=pigs.find(q=>q.boss);
   if(activeBoss&&activeBoss.superBoss){
-    const barWidth=Math.min(440,VW-32),barX=(VW-barWidth)/2,barY=40,barColor=activeBoss.vulnerable?'#72ff9a':'#38eaff';
+    const barWidth=Math.min(420,VW-32),barX=(VW-barWidth)/2,barY=12,barColor=activeBoss.vulnerable?'#72ff9a':'#38eaff';
     activeBoss.displayHp=activeBoss.displayHp===undefined?activeBoss.hp:activeBoss.displayHp+(activeBoss.hp-activeBoss.displayHp)*.18;
     const healthRatio=Math.max(0,Math.min(1,activeBoss.displayHp/activeBoss.max));
-    g.save();g.fillStyle='#050a1deF';g.fillRect(barX,barY,barWidth,28);
+    g.save();g.fillStyle='rgba(5, 10, 29, 0.94)';g.fillRect(barX,barY,barWidth,28);
     g.fillStyle='#142238';g.fillRect(barX+4,barY+5,barWidth-8,18);
     g.fillStyle=barColor;g.fillRect(barX+4,barY+5,(barWidth-8)*healthRatio,18);
     g.strokeStyle=barColor;g.shadowColor=barColor;g.shadowBlur=10;g.lineWidth=2;g.strokeRect(barX,barY,barWidth,28);
@@ -1574,7 +1637,7 @@ function draw(){
   if(activeBoss){
     const stateLabel=activeBoss.superBoss?(activeBoss.vulnerable?`ВИЗОР ТРЕСНУЛ • БОСС УЯЗВИМ ${Math.max(0,activeBoss.vulnerabilityTimer).toFixed(1)}с`:activeBoss.attackState==='slam'?'ВЗРЫВ! УБЕГАЙ ИЗ КРУГА':`ЩИТ АКТИВЕН • ОКНО ЧЕРЕЗ ${Math.ceil(activeBoss.shieldCycle)}с`):activeBoss.attackState==='slam'?'ВЗРЫВ! УБЕГАЙ ИЗ КРУГА':'БОСС ГОТОВИТ ВЗРЫВ';
     g.textAlign='center';g.font='18px "Russo One",sans-serif';g.fillStyle=activeBoss.superBoss&&activeBoss.vulnerable?'#72ff9a':'#ff62e4';
-    g.fillText(`${activeBoss.superBoss?`ФАЗА ${superPhase(activeBoss)} • `:''}${gameMode==='levels'?'УРОВЕНЬ '+(campaignStage+1)+'/20 • ':''}${stateLabel}`,VW/2,82,VW-24);
+    g.fillText(`${activeBoss.superBoss?`ФАЗА ${superPhase(activeBoss)} • `:''}${gameMode==='levels'?'УРОВЕНЬ '+(campaignStage+1)+'/20 • ':''}${stateLabel}`,VW/2,88,VW-24);
   }
   else if(gameMode==='levels'){
     const mission=CAMPAIGN[campaignStage],progress=mission.boss==='captain'?'КАПИТАН ВЕТЧИНА':`${campaignKills}/${mission.goal}`;
@@ -1625,7 +1688,7 @@ cv.addEventListener('pointerdown',e=>{
 });
 const releaseKeys=()=>{for(const k in keys)keys[k]=false};
 addEventListener('blur',releaseKeys);
-document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseKeys()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){releaseKeys();if(run&&!paused)togglePause()}});
 for(const b of document.querySelectorAll('[data-k]')){
   const key=b.dataset.k;
   const press=e=>{e.preventDefault();keys[key]=true;b.setPointerCapture(e.pointerId)};
@@ -1663,8 +1726,10 @@ $('game-pause').addEventListener('click',togglePause);
 $('game-restart').addEventListener('click',restartCurrentGame);
 $('go').onclick=()=>showModeBriefing('survival');
 $('boss-mode').onclick=()=>showModeBriefing('boss');
+$('light-mode').onclick=()=>showModeBriefing('light');
  $('levels-mode').onclick=()=>showModeBriefing('levels');
 $('briefing-survival-start').onclick=()=>start('survival');
+$('briefing-light-start').onclick=()=>start('light');
 $('briefing-levels-start').onclick=showLevelSelect;
 document.querySelectorAll('.briefing-back').forEach(button=>button.onclick=returnToModeMenu);
 document.querySelectorAll('[data-boss-difficulty]').forEach(button=>{
