@@ -105,19 +105,32 @@ button{font:inherit;background:#d8232a;color:#fff;border:0;border-radius:10px;pa
 #weapon-back.menu-back{padding:8px 12px;font-size:12px;background:#58413d;border:2px solid #a68b7c;box-shadow:none}
 #mode-menu>button{padding:9px 14px;margin-top:6px;font-size:13px}
 #light-mode{background:#397b5b;border-color:#a7f3c2}
-#audio-settings{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px;padding:8px;border-top:1px solid #1114;font:11px system-ui,sans-serif}
+#audio-settings{display:grid;gap:10px;margin:10px 0;padding:4px 0;font:13px system-ui,sans-serif}
 #audio-settings label{display:flex;align-items:center;gap:6px;color:#111}
-#shots-volume{width:100px;accent-color:#d8232a}
+#audio-settings input[type="range"]{width:min(260px,60vw);accent-color:#d8232a}
 #audio-mute{margin:0;padding:5px 10px;background:#58413d;border:1px solid #a68b7c;font:11px system-ui,sans-serif}
 #level-select{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
 #level-select button{padding:10px 8px;font-size:clamp(12px,2.4vw,16px)}
 #level-select button:disabled{background:#494252;color:#b9b3c2;cursor:not-allowed;opacity:.72}
 #pad{display:none}
-#game-actions{display:none;position:fixed;z-index:11;top:max(8px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));gap:5px}
+#game-actions{display:none;position:fixed;z-index:21;top:max(8px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));gap:5px}
 #game-actions button{width:52px;height:44px;padding:0;border:2px solid #ffffff99;border-radius:12px;background:#351d20dd;color:#fff;font-size:20px;touch-action:none}
+#settings-button{border-color:#ffd23f;background:#542276ee;box-shadow:0 3px 10px #0008,inset 0 1px 0 #ffffff66;font-size:23px}
+#settings-button[aria-label="Настройки"]{width:124px;font-size:16px;font-weight:700;letter-spacing:.2px}
 #game-actions button:disabled{opacity:.5}
 #pause-overlay{position:fixed;z-index:15;inset:0;display:flex;align-items:center;justify-content:center;background:#0008;color:#fff;font:clamp(28px,7vw,58px) "Russo One",sans-serif;pointer-events:none}
 #pause-overlay[hidden]{display:none}
+#settings-modal{position:fixed;z-index:40;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;background:#0008}
+#settings-modal[hidden]{display:none}
+#settings-panel{width:min(420px,92vw);padding:20px;border:3px solid #d8232a;border-radius:16px;background:#f6ece4;color:#211619;box-shadow:0 12px 32px #0008;text-align:center}
+#settings-panel h2{margin:0 0 14px;font-size:clamp(20px,5vw,28px)}
+#settings-panel .settings-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:9px 0;font:14px system-ui,sans-serif}
+#settings-panel .settings-row input{flex:1;min-width:120px}
+#settings-session{display:flex;gap:8px;margin-top:16px}
+#settings-session[hidden]{display:none}
+#settings-session button{flex:1;padding:10px 8px}
+#settings-menu{background:#58413d;border:2px solid #a68b7c}
+#settings-close{width:100%;margin-top:10px;padding:9px 12px;background:#58413d;border:2px solid #a68b7c}
 #pc-dash{display:none;position:fixed;z-index:10;right:16px;bottom:16px;padding:10px 16px;border:2px solid #ffffff99;border-radius:12px;background:#351d20dd;color:#fff;font-size:14px;touch-action:manipulation}
 #pc-dash:disabled{opacity:.55;cursor:default}
 #rotate{display:none}
@@ -147,8 +160,8 @@ button{font:inherit;background:#d8232a;color:#fff;border:0;border-radius:10px;pa
   #game-actions{display:flex}
   #pad>div{display:flex;gap:10px;pointer-events:auto}
   #pad button{width:clamp(68px,12vmin,88px);height:clamp(68px,12vmin,88px);padding:0;margin:0;border:2px solid #ffffff99;border-radius:18px;background:#351d20bb;font-size:clamp(24px,5vmin,34px);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
-  #move-stick{padding:5px;border:2px solid #ffffff55;border-radius:22px;background:#1118}
-  #move-stick button{width:clamp(56px,10vmin,76px);height:clamp(56px,10vmin,76px);border-radius:50%;font-size:clamp(20px,4vmin,30px)}
+  #move-stick{position:relative;width:clamp(132px,24vmin,176px);height:clamp(58px,10vmin,76px);box-sizing:border-box;padding:0;border:2px solid #ffffff55;border-radius:999px;background:#1118;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;transition:transform .24s ease}
+  #move-knob{position:absolute;left:50%;top:50%;width:clamp(44px,8vmin,60px);height:clamp(44px,8vmin,60px);box-sizing:border-box;border:2px solid #ffffffaa;border-radius:50%;background:#542276dd;box-shadow:inset 0 1px 0 #ffffff55,0 3px 8px #0008;pointer-events:none;transform:translate(-50%,-50%);transition:transform .18s ease}
   #touch-actions{gap:8px}
   #touch-actions button{background:#542276dd;border-color:#ffd23f}
   #rotate{position:fixed;z-index:30;inset:0;display:none;align-items:center;justify-content:center;padding:24px;background:#160d0bf2;color:#fff;text-align:center;font-size:clamp(20px,6vw,30px);line-height:1.5}
@@ -262,8 +275,8 @@ button{font:inherit;background:#d8232a;color:#fff;border:0;border-radius:10px;pa
 </head>
 <body>
 <canvas id="c" width="960" height="544"></canvas>
-<div id="pad"><div id="move-stick" aria-label="Виртуальный джойстик"><button data-k="L" aria-label="Бежать влево">◀</button><button data-k="R" aria-label="Бежать вправо">▶</button></div><div id="touch-actions"><button data-k="J" aria-label="Прыгать">▲</button><button data-dash aria-label="Рывок">⚡</button></div></div>
-<div id="game-actions"><button id="game-pause" type="button" aria-label="Пауза">Ⅱ</button><button id="game-restart" type="button" aria-label="Рестарт">↻</button></div>
+<div id="pad"><div id="move-stick" aria-label="Виртуальный джойстик"><div id="move-knob" aria-hidden="true"></div></div><div id="touch-actions"><button data-k="J" aria-label="Прыгать">▲</button><button data-dash aria-label="Рывок">⚡</button></div></div>
+<div id="game-actions"><button id="settings-button" type="button" aria-label="Настройки">⚙</button><button id="game-restart" type="button" aria-label="Рестарт">↻</button></div>
 <button id="pc-dash" type="button" aria-label="Рывок">⚡ РЫВОК (E/Shift)</button>
 <div id="menu"><div id="card">
 <h1 id="head">Выбери персонажа</h1>
@@ -293,10 +306,6 @@ button{font:inherit;background:#d8232a;color:#fff;border:0;border-radius:10px;pa
 <div id="records-panel" aria-label="Рекорды игры">
 <div class="record-column"><strong>РЕКОРД ВЫЖИВАНИЯ</strong><span id="survival-record-time">Лучшее время: нет</span></div>
 <div class="record-column"><strong>РЕКОРД СУПЕРБОССА</strong><span id="boss-record-easy">ЛЁГКИЙ — нет</span><span id="boss-record-hard">СЛОЖНЫЙ — нет</span><span id="boss-record-impossible">НЕВОЗМОЖНЫЙ — нет</span></div>
-</div>
-<div id="audio-settings" aria-label="Настройки звука">
-<label for="shots-volume">Выстрелы <input id="shots-volume" type="range" min="0" max="1" step="0.05" value="0.7"></label>
-<button id="audio-mute" type="button">Звук: вкл</button>
 </div>
 <details id="game-rules">
 <summary>Правила игры</summary>
@@ -376,6 +385,22 @@ button{font:inherit;background:#d8232a;color:#fff;border:0;border-radius:10px;pa
 </div></div>
 <div id="rotate"><div><div class="rotate-icon" aria-hidden="true">⟳</div><strong>Переверни телефон</strong><span>Поверни экран в альбомную ориентацию для удобной игры</span></div></div>
 <div id="pause-overlay" hidden>ПАУЗА</div>
+<div id="settings-modal" hidden role="dialog" aria-modal="true" aria-labelledby="settings-title">
+<div id="settings-panel">
+<h2 id="settings-title">Настройки</h2>
+<div id="audio-settings" aria-label="Настройки звука">
+<label class="settings-row" for="music-volume">Музыка <input id="music-volume" type="range" min="0" max="1" step="0.05" value="0.34"></label>
+<label class="settings-row" for="sfx-volume">Эффекты <input id="sfx-volume" type="range" min="0" max="1" step="0.05" value="0.8"></label>
+<label class="settings-row" for="shots-volume">Выстрелы <input id="shots-volume" type="range" min="0" max="1" step="0.05" value="0.7"></label>
+<button id="audio-mute" type="button">Звук: вкл</button>
+</div>
+<div id="settings-session" hidden>
+<button id="settings-continue" type="button">Продолжить</button>
+<button id="settings-menu" type="button">Вернуться в меню</button>
+</div>
+<button id="settings-close" type="button">Закрыть</button>
+</div>
+</div>
 <audio id="boss-music" src="sieben-tage-lang.mp3" type="audio/mpeg" preload="auto" loop></audio>
 <audio id="bg-music" src="moodmode-8-bit-arcade-mode-158814.mp3" type="audio/mpeg" preload="auto" loop></audio>
 <script>
@@ -520,7 +545,7 @@ function audioStart(){
   const active=audio.theme==='superboss'?bossMusic:bgMusic;
   const inactive=audio.theme==='superboss'?bgMusic:bossMusic;
   inactive.pause();
-  active.play().catch(error=>console.warn('Music needs a user gesture.',error));
+  active.play().catch(()=>{});
 }
 function audioStop(){
   if(audio.ambientTimer){clearInterval(audio.ambientTimer);audio.ambientTimer=null}
@@ -885,10 +910,32 @@ function reset(mode='survival',bossDifficulty='easy'){
   setSkyTheme();
   if(mode==='superboss')addSuperBoss(bossDifficulty);
 }
+function syncSoundControls(){
+  $('music-volume').value=String(soundManager.settings.music);
+  $('sfx-volume').value=String(soundManager.settings.sfx);
+  $('shots-volume').value=String(soundManager.settings.shots);
+  $('audio-mute').textContent=soundManager.settings.muted?'Звук: выкл':'Звук: вкл';
+}
+function openSettings(){
+  if(run){paused=true;$('pause-overlay').hidden=true}
+  audioStop();
+  syncSoundControls();
+  $('settings-title').textContent=run?'Пауза':'Настройки';
+  $('settings-session').hidden=!run;
+  $('settings-close').hidden=run;
+  $('settings-modal').hidden=false;
+}
+function closeSettings(resume=false){
+  $('settings-modal').hidden=true;
+  if(resume&&run){paused=false;$('pause-overlay').hidden=true;audioStart()}
+}
+function leaveToMenuFromSettings(){
+  run=false;paused=false;audioStop();$('pause-overlay').hidden=true;$('settings-modal').hidden=true;
+  showModeButtons();$('menu').hidden=false;
+}
 function togglePause(){
-  if(!run)return;
-  paused=!paused;$('pause-overlay').hidden=!paused;
-  if(paused)audioStop();else audioStart();
+  if($('settings-modal').hidden)openSettings();
+  else closeSettings(run);
 }
 function restartCurrentGame(){
   if(!gameMode)return;
@@ -1565,7 +1612,11 @@ function draw(){
   const dashLabel=dashCooldown>0?`⚡ РЫВОК ${Math.ceil(dashCooldown)}с`:'⚡ РЫВОК (E/Shift)';
   if(pcDash.textContent!==dashLabel)pcDash.textContent=dashLabel;
   pcDash.disabled=!run||dashCooldown>0;
-  $('game-pause').disabled=!run;
+  $('game-actions').style.display=run?'flex':'';
+  const settingsButton=$('settings-button');
+  const settingsLabel=run?'⏸':'⚙ Настройки';
+  if(settingsButton.textContent!==settingsLabel)settingsButton.textContent=settingsLabel;
+  settingsButton.setAttribute('aria-label',run?'Пауза':'Настройки');
   $('game-restart').disabled=!run;
   rect(sky,0,0,VW,544);
   const totalShake=screenShake+deathShake,shake=totalShake?((Math.random()-.5)*totalShake):0,shakeY=totalShake?((Math.random()-.5)*totalShake):0;
@@ -1712,9 +1763,34 @@ cv.addEventListener('pointerdown',e=>{
   }
   else if(password!==null)alert('Неверный пароль');
 });
-const releaseKeys=()=>{for(const k in keys)keys[k]=false};
+const moveStick=$('move-stick'),moveKnob=$('move-knob');
+let movePointerId=null,moveTrackOffset=0;
+const clampMove=(value,min,max)=>Math.max(min,Math.min(max,value));
+function resetMoveStick(){
+  movePointerId=null;moveTrackOffset=0;keys.L=false;keys.R=false;
+  moveStick.style.transform='translateX(0)';
+  moveKnob.style.transform='translate(-50%,-50%)';
+  moveKnob.style.transition='transform .18s ease';
+}
+function updateMoveStick(e){
+  const rect=moveStick.getBoundingClientRect(),center=rect.left+rect.width/2,dx=e.clientX-center;
+  const knobRadius=Math.max(0,(rect.width-moveKnob.offsetWidth)/2-4),deadZone=11;
+  const knobOffset=clampMove(dx,-knobRadius,knobRadius);
+  moveKnob.style.transition='none';
+  moveKnob.style.transform=`translate(calc(-50% + ${knobOffset}px),-50%)`;
+  if(e.clientX<rect.left||e.clientX>rect.right)moveTrackOffset=clampMove(dx*.12,-14,14);
+  moveStick.style.transform=`translateX(${moveTrackOffset}px)`;
+  keys.L=dx<-deadZone;keys.R=dx>deadZone;
+}
+const releaseKeys=()=>{for(const k in keys)keys[k]=false;resetMoveStick()};
+const movePointerDown=e=>{if(!run)return;e.preventDefault();movePointerId=e.pointerId;moveStick.setPointerCapture(e.pointerId);moveTrackOffset=clampMove((e.clientX-(moveStick.getBoundingClientRect().left+moveStick.getBoundingClientRect().width/2))*.08,-12,12);updateMoveStick(e)};
+const movePointerMove=e=>{if(e.pointerId===movePointerId){e.preventDefault();updateMoveStick(e)}};
+const movePointerRelease=e=>{if(e.pointerId===movePointerId){e.preventDefault();resetMoveStick()}};
+moveStick.addEventListener('pointerdown',movePointerDown);
+moveStick.addEventListener('pointermove',movePointerMove);
+for(const name of ['pointerup','pointercancel','lostpointercapture'])moveStick.addEventListener(name,movePointerRelease);
 addEventListener('blur',releaseKeys);
-document.addEventListener('visibilitychange',()=>{if(document.hidden){releaseKeys();if(run&&!paused)togglePause()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){releaseKeys();if(run&&!paused){paused=true;audioStop();$('pause-overlay').hidden=true}}});
 for(const b of document.querySelectorAll('[data-k]')){
   const key=b.dataset.k;
   const press=e=>{e.preventDefault();keys[key]=true;b.setPointerCapture(e.pointerId)};
@@ -1736,19 +1812,18 @@ document.addEventListener('touchend',e=>{
   if(now-lastTouchEnd<350)e.preventDefault();
   lastTouchEnd=now;
 },{passive:false});
-const shotsVolume=$('shots-volume'),audioMute=$('audio-mute');
-shotsVolume.value=String(soundManager.settings.shots);
-audioMute.textContent=soundManager.settings.muted?'Звук: выкл':'Звук: вкл';
-shotsVolume.addEventListener('input',()=>{
-  soundManager.setChannel('shots',shotsVolume.value);
-  if(audio.channels)audio.channels.shots.gain.value=soundManager.volume('shots');
-});
+const musicVolume=$('music-volume'),sfxVolume=$('sfx-volume'),shotsVolume=$('shots-volume'),audioMute=$('audio-mute');
+syncSoundControls();
+for(const [control,channel] of [[musicVolume,'music'],[sfxVolume,'sfx'],[shotsVolume,'shots']])control.addEventListener('input',()=>{soundManager.setChannel(channel,control.value);applySoundSettings()});
 audioMute.addEventListener('click',()=>{
   const muted=soundManager.toggleMute();
   audioMute.textContent=muted?'Звук: выкл':'Звук: вкл';
   applySoundSettings();
 });
-$('game-pause').addEventListener('click',togglePause);
+$('settings-button').addEventListener('click',openSettings);
+$('settings-continue').addEventListener('click',()=>closeSettings(true));
+$('settings-menu').addEventListener('click',leaveToMenuFromSettings);
+$('settings-close').addEventListener('click',()=>closeSettings(false));
 $('game-restart').addEventListener('click',restartCurrentGame);
 $('go').onclick=()=>showModeBriefing('survival');
 $('boss-mode').onclick=()=>showModeBriefing('boss');
