@@ -519,6 +519,7 @@ const keys={};
 const BOSS_EVERY=20,LEVEL_EVERY=10,SURVIVAL_EASY_TIME=20,SURVIVAL_PEAK_TIME=130,SURVIVAL_MAX_PIG_POWER=6;
 const SUPERBOSS_CYCLE=15,SUPERBOSS_WINDOW=1.2,SUPERBOSS_REPAIR=.65;
 const SUPERBOSS_PLAYER_DAMAGE=1.15;
+const SUPERBOSS_IDLE_SHAKE=5,SUPERBOSS_BOMB_SHAKE=30;
 
 class SoundManager{
   constructor(){this.storageKey='pizza-pig-sound-settings-v1';this.settings={master:.46,music:.34,sfx:.8,shots:.7,muted:false};this.load()}
@@ -1124,6 +1125,7 @@ function updateSuperBoss(q,dt,phase){
   if(q.attackState==='warning'&&q.attackTimer<=0){
     q.attackState='slam';q.attackTimer=q.slamDuration;q.slamHit=false;
     audioSfx('superBomb');
+    if(gameMode==='superboss')screenShake=Math.max(screenShake,SUPERBOSS_BOMB_SHAKE);
     burst(q.attackTarget,q.attackTargetY,'#ff35ee',32);burst(q.attackTarget,q.attackTargetY,'#57f4ff',18);superBossVolley(q,phase);
   }else if(q.attackState==='slam'){
     const radius=38+(1-Math.max(0,q.attackTimer)/q.slamDuration)*(BOSS_BLAST_RADIUS-38);
@@ -1749,7 +1751,8 @@ function draw(){
   settingsButton.setAttribute('aria-label',run?'Пауза':'Настройки');
   $('game-restart').disabled=!run;
   rect(sky,0,0,VW,544);
-  const totalShake=screenShake+deathShake,shake=totalShake?((Math.random()-.5)*totalShake):0,shakeY=totalShake?((Math.random()-.5)*totalShake):0;
+  const battleShake=gameMode==='superboss'&&run?SUPERBOSS_IDLE_SHAKE:0;
+  const totalShake=paused?0:Math.max(screenShake,battleShake)+deathShake,shake=totalShake?((Math.random()-.5)*totalShake):0,shakeY=totalShake?((Math.random()-.5)*totalShake):0;
   g.save();g.translate(-cam+shake,shakeY);
   const t=performance.now()/300;
   for(let j=0;j<H;j++)for(let i=0;i<W;i++){
